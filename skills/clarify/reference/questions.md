@@ -49,7 +49,7 @@ stated plainly is safer than a correct intent left unstated** — the first can 
 | "What do you want to do?" | hands the work back | offer two artifacts |
 | "What matters most to you?" | asks for a value, not a decision | ask for the decision the value would drive |
 | "Is a modern feel okay?" | confirms an unshared word | show two candidates |
-| "A, B, C, D or E?" | a menu is a deferral | pre-eliminate to the two that differ most |
+| "A, B, C, D or E?" | a menu is a deferral | pre-eliminate to the 2–4 that differ most |
 | "Should I write tests?" | the repo already answered | read the neighbours, take the bar, say so |
 | three questions about one axis | one question, badly cut | merge into one choice |
 

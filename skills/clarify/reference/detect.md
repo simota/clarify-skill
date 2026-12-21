@@ -52,11 +52,13 @@ budget table — it does not license a longer interrogation:
 
 - writes outside the working tree, publishes, sends, or deploys
 - deletes or overwrites something not yet read
-- touches shared config, schema, or a public interface
+- takes effect in a shared environment, such as a deployed config or a live schema
+- breaks an interface or schema that consumers outside the repository rely on
 - cannot be undone by reverting local changes
 
-Size is not on this list. Work that is wide or slow to redo but stays local and reversible
-belongs in the **Large / Reversible** cell: it proceeds under the lock without approval.
+Neither size nor file type is on this list. Work that is wide or slow to redo, or that edits a
+config, schema or interface file, but stays local, reversible and compatible for outside
+consumers belongs in a **Reversible** cell: it proceeds under the lock without approval.
 
 ## The same words in another language
 
