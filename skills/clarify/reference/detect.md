@@ -62,8 +62,8 @@ belongs in the **Large / Reversible** cell: it proceeds under the lock without a
 
 The classes are about the missing achievement condition, not the vocabulary, so they hold
 in any language — and the translation table in SKILL.md is keyed on the axis, not on the
-word. **This section is the one place the skill carries non-English triggers**, because a
-request rarely arrives in the language the skill was written in.
+word. **This table is the full mapping of non-English triggers**; the frontmatter
+description repeats a few Japanese phrasings only so that the skill gets selected.
 
 | Japanese | Lands on the row |
 |---|---|
