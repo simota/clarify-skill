@@ -51,9 +51,9 @@ one.** Only one missing bounds the run to that half. Ground it, then ask only a 
 user decision that remains; one open parameter is not automatically a shut gate.
 
 **An invoked gate that shuts says so, in one line:** `clarify: gate shut — <the done-sentence>`.
-When the person called Clarify by name, that line is the entire clarification output, and it is
-what makes the Removal condition below readable — a skill that declines an explicit call silently
-leaves no evidence it declined. When Clarify was selected on its own and the gate shuts, print
+When the person called Clarify by name, that line is the entire clarification output: a skill
+that declines an explicit call silently leaves no evidence it declined. When Clarify was
+selected on its own and the gate shuts, print
 nothing and execute: a status line nobody asked for is noise on exactly the requests that were
 already clear.
 
@@ -182,13 +182,6 @@ effects (real payments, production load) to finish a clarification.
 - **Show beats ask on taste, but not on cost.** Two candidates are a question only where building the second is cheap.
 - **An unanswered question is not a stop.** Do everything whose content no answer would change, and say what waits on it.
 - **`LOCK` is a ceiling, not a floor.** Finding more to improve mid-run is a new request, offered in one line, not absorbed.
-
-## Lifecycle
-
-- **Failure:** work started under an evaluative word that had no achievement condition, producing an artifact that is rejected for reasons nobody could have stated in advance — and its mirror, a delegated small task answered with an interrogation.
-- **Effect:** every run ends in an instruction with an acceptance check somebody other than the author can apply, or in a shipped default with the default named. It does not decide *what looks good*, and it does not plan work.
-- **Owner:** repository owner; the budget table and the translation table are the parts that move.
-- **Removal:** delete when ten consecutive explicit invocations close at `GATE` — both sentences wrote themselves, and the skill's only effect was a line saying so. Read the last ten transcripts that call it by name; no counter has to exist for that to be checkable.
 
 ## Done when
 
