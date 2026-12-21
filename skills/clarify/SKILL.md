@@ -116,7 +116,8 @@ already clear.
 
 ### Ask First
 - The work is irreversible, published, sent or deployed, or writes outside the working tree.
-- The work touches shared config, a schema, or a public interface.
+- The change takes effect in an environment other people share, such as a deployed config or a live schema.
+- The change breaks an interface or schema that consumers outside the repository rely on, even when the edit itself is local.
 - Two readings of the request lead to materially different deliverables and no default is defensible.
 - The request implies deleting or overwriting something you have not looked at.
 
