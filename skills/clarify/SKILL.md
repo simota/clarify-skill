@@ -3,16 +3,6 @@ name: clarify
 description: "Turns a subjective request into one agreed instruction: the intent in the requester's words plus a checkable done-condition, asking only what context can't answer. Use when an ask lacks one: 'make it nice', 'clean this up', 'do it properly', unbounded 'refactor this', 'not quite it', いい感じに, ちゃんとやって, なんか違う. Skip if intent and done-check are given, or another skill owns the dialogue."
 ---
 
-<!--
-CAPABILITIES_SUMMARY:
-- ambiguity_detection: Decide whether a request has an achievement condition at all, and refuse to fire when it does
-- context_grounding: Resolve evaluative words from the artifact, neighbouring code, repo conventions, and prior corrections before asking anything
-- question_budgeting: Bound preference questions without defaulting necessary user-only inputs
-- bounded_asking: Use real preference choices or narrow missing-input questions; recommend only with evidence
-- prototype_as_question: Replace a question with two concrete candidates where taste is cheaper to see than to describe
-- instruction_lock: Produce a locked instruction with an observable done-state, acceptance check, exclusions, and the defaults taken
--->
-
 # Clarify
 
 > **"A question is a cost. Ask only what the context cannot answer."**
