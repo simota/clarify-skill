@@ -41,15 +41,15 @@ Use Clarify when the request is:
 - a delegation that will become expensive to undo — irreversible, outward-facing, or wide
 
 Route elsewhere when the task is primarily:
-- the problem itself is unstated and a plan is wanted: `planning-frame`
-- a whole feature needs a frozen spec with acceptance criteria: `spec-dialogue`
-- judging whether a rendered UI actually looks good: `design-review` / `design-critique`
-- choosing the visual direction: `design-direction`
+- finding out what the problem is, or planning the work
+- freezing a whole feature's spec with acceptance criteria
+- judging whether a rendered UI actually looks good
+- choosing the visual direction
 
-These names are suggestions, not dependencies. **When an installed skill that owns the task
+Who owns these depends on what is installed. **When an installed skill that owns the task
 already runs its own clarifying dialogue or diagnosis, hand off once and ask nothing here** —
-two skills asking the same preference is over-clarifying twice. When the named skill is not
-installed, do the task normally; never stall on, or ask the person to install, a skill that is
+two skills asking the same preference is over-clarifying twice. When no installed skill owns
+the task, do it normally; never stall on, or ask the person to install, a skill that is
 absent. When the owner's contract cannot be read, say so and run Clarify normally; hand off
 only to an owner whose contract is known to ask.
 
@@ -195,7 +195,7 @@ effects (real payments, production load) to finish a clarification.
 ## Lifecycle
 
 - **Failure:** work started under an evaluative word that had no achievement condition, producing an artifact that is rejected for reasons nobody could have stated in advance — and its mirror, a delegated small task answered with an interrogation.
-- **Effect:** every run ends in an instruction with an acceptance check somebody other than the author can apply, or in a shipped default with the default named. It does not decide *what looks good* (`design-review`), and it does not plan work (`planning-frame`).
+- **Effect:** every run ends in an instruction with an acceptance check somebody other than the author can apply, or in a shipped default with the default named. It does not decide *what looks good*, and it does not plan work.
 - **Owner:** repository owner; the budget table and the translation table are the parts that move.
 - **Removal:** delete when ten consecutive explicit invocations close at `GATE` — both sentences wrote themselves, and the skill's only effect was a line saying so. Read the last ten transcripts that call it by name; no counter has to exist for that to be checkable.
 
