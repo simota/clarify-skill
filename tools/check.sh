@@ -1,15 +1,4 @@
 #!/bin/sh
-# Fixture battery for `make check`.
-#
-# `make check` is what backs this skill's self-containment premise, so the check itself needs
-# a check: each case below mutates a throwaway copy of the tree and asserts the exit status.
-# An edit to the check recipe that stops catching something fails here instead of passing quietly.
-#
-#   sh tools/check.sh
-#
-# Cases are named for what they inject. `want=ok` means the tree is clean and the check must
-# pass; `want=fail` means the injected fault must be caught.
-
 set -u
 
 unset PROJECT AGENT SKILLS_DIR CODEX_HOME MAKEFLAGS MFLAGS MAKELEVEL
@@ -110,7 +99,7 @@ case_ 'clean tree, foreign cwd via -f'   ok   '' foreign
 
 # --- a cited reference does not resolve --------------------------------------
 case_ 'missing ref, lower-case name'     fail 'printf "See \`nonexistent-file.md\`.\n" >> $SKILL/SKILL.md'
-case_ 'missing ref, capitalised name'    fail 'printf "See \`NOTREAL.md\`.\n" >> $SKILL/reference/detect.md'
+case_ 'missing ref, capitalised name'    fail 'printf "See \`NOTREAL.md\`.\n" >> $SKILL/reference/lock.md'
 case_ 'missing ref, new root .md'        fail 'printf "See \`nonexistent-file.md\`.\n" > CONTRIBUTING.md'
 case_ 'missing ref with a folder'        fail 'printf "See \`skills/clarify/reference/gone.md\`.\n" >> README.md'
 case_ 'missing ref under eval/'          fail 'printf "See \`eval/nope.md\`.\n" >> README.md'
@@ -132,7 +121,7 @@ case_ 'missing link with a title'        fail 'printf "See [d](gone.md \"Title\"
 case_ 'anchored link that resolves'      ok   'printf "See [lock](reference/lock.md#field-rules \"Rules\").\n" >> $SKILL/SKILL.md'
 case_ 'missing ref, new .md in skill'    fail 'printf "See \`nonexistent-file.md\`.\n" > $SKILL/NOTES.md'
 case_ 'reference dir deleted, foreign'   fail 'rm -rf $SKILL/reference' foreign
-case_ 'detect.md deleted, foreign cwd'   fail 'rm $SKILL/reference/detect.md' foreign
+case_ 'lock.md deleted, foreign cwd'     fail 'rm $SKILL/reference/lock.md' foreign
 
 # --- a reference file exists that SKILL.md never names ------------------------
 case_ 'orphan file in reference/'        fail 'printf "# Orphan\n" > $SKILL/reference/orphan.md'
@@ -141,7 +130,6 @@ case_ 'orphan named by SKILL.md only'    ok   'printf "# Orphan\n" > $SKILL/refe
 case_ 'orphan non-.md file in reference/' fail 'printf "{}\n" > $SKILL/reference/example.json'
 case_ 'non-.md file named by SKILL.md'   ok   'printf "{}\n" > $SKILL/reference/example.json
                                               printf "See \`reference/example.json\`.\n" >> $SKILL/SKILL.md'
-# The scans glob reference/*.md, so a subdirectory would be read by none of them: refuse it.
 case_ 'subdirectory under reference/'    fail 'mkdir $SKILL/reference/sub && printf "See \`gone.md\`.\n" > $SKILL/reference/sub/x.md'
 case_ 'a dotfile in reference/ is not ours' ok 'printf "x\n" > $SKILL/reference/.DS_Store'
 
@@ -157,11 +145,9 @@ case_ 'cd ../ outside any code span'     ok   'printf "Run \`make link\`, then c
 case_ 'relative PROJECT= in a fence'     ok   'printf "\n\`\`\`sh\nmake link PROJECT=../sibling-repo\n\`\`\`\n" >> README.md'
 
 # --- the phase count drifts from the Workflow table ---------------------------
-case_ 'phase count drifts in README.md'  fail 'sed "s/[Ff]ive phases/four phases/g" README.md > _ && mv _ README.md'
-case_ 'phase count drifts in a ref file' fail 'printf "The four-phase workflow.\n" >> $SKILL/reference/traps.md'
+case_ 'phase count drifts in README.md'  fail 'printf "It has four phases.\n" >> README.md'
+case_ 'phase count drifts in a ref file' fail 'printf "The four-phase workflow.\n" >> $SKILL/reference/lock.md'
 case_ 'phase count wrapped over a line'  fail 'printf "A four\nphase workflow.\n" >> README.md'
-# Any "N phases" counts as a claim, even about something else: skipping a phrasing (an earlier
-# "N phases of" exemption) also skipped real claims, silently. Rewording is the cheaper failure.
 case_ 'any digit + phases is a claim'    fail 'printf "Release takes 2 phases of review.\n" >> README.md'
 case_ 'digit claim before "of…" word'    fail 'printf "Clarify runs 6 phases offering one question each.\n" >> README.md'
 case_ 'page digit claim "N phases of"'   fail 'sed "s|>Five phases</a>|>The 6 phases of clarify</a>|" docs/index.html > _ && mv _ docs/index.html'
@@ -170,7 +156,7 @@ case_ 'hyphenated digit phase claim'     fail 'printf "The 6-phase workflow.\n" 
 case_ 'hyphenated digit word claim'      fail 'printf "The 9-evaluative-word table.\n" >> README.md'
 case_ 'title-case digit phase claim'     fail 'printf "The 6 Phases of it.\n" >> README.md'
 case_ 'title-case digit word claim'      fail 'printf "Runs 9 Evaluative Words.\n" >> README.md'
-case_ 'digit word count drifts in prose' fail 'printf "Nine evaluative words? No: 9 evaluative words.\n" >> $SKILL/reference/traps.md'
+case_ 'digit word count drifts in prose' fail 'printf "Nine evaluative words? No: 9 evaluative words.\n" >> $SKILL/reference/lock.md'
 case_ 'number word inside another word'  ok   'printf "Each lock is written\nphase by phase.\n" >> README.md'
 case_ 'phase chain wrapped over a line'  ok   'printf "The workflow runs GATE → GROUND →\nRESIDUE → ASK → LOCK.\n" >> README.md'
 case_ 'table separator written spaced'   ok   'sed "s/^|-------|-------|----------------|------|$/| ----- | ----- | ----- | ----- |/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md
@@ -183,7 +169,7 @@ case_ 'a 6th phase row, prose stale'     fail 'awk "{print} /^\\| \`LOCK\` \\|/{
 
 # --- the evaluative-word count drifts from the translation table ---------------
 case_ 'word count drifts in SKILL.md'    fail 'sed "s/Eight evaluative words/Seven evaluative words/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
-case_ 'word count drifts in a ref file'  fail 'printf "The seven evaluative words.\n" >> $SKILL/reference/grounding.md'
+case_ 'word count drifts in a ref file'  fail 'printf "The seven evaluative words.\n" >> $SKILL/reference/lock.md'
 case_ 'word digit drifts in the page'    fail 'sed "s|>8</b><span>evaluative words|>9</b><span>evaluative words|" docs/index.html > _ && mv _ docs/index.html'
 case_ 'word prose drifts from check'     fail 'for f in $SKILL/SKILL.md README.md docs/index.html; do
                                                  tr "\n" "\001" < "$f" | sed -E "s/[Ee]ight([- $NL])evaluative/the\1evaluative/g; s|>8</b><span>evaluative words|>8</b><span>trigger words|" | tr "\001" "\n" > _ && mv _ "$f"
@@ -191,17 +177,8 @@ case_ 'word prose drifts from check'     fail 'for f in $SKILL/SKILL.md README.m
 case_ 'a 9th word row, prose stale'      fail 'awk "{print} /^\\| refactor this \\|/{print \"| tidy it up \\| Something \\| Something |\"}" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
 
 # --- an identifier drifts between the files that share it ----------------------
-#
-# A rename keeps every count intact, so these are exactly the edits the count scans cannot see.
-case_ 'row key renamed, detect stale'    fail 'sed "s/refactor this |/tidy this up |/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md
-                                               sed "s|<td>refactor this</td>|<td>tidy this up</td>|" docs/index.html > _ && mv _ docs/index.html'
-case_ 'trigger table header renamed'     fail 'sed "s/| Japanese | Lands on the row |/| 日本語 | Lands on the row |/; s/| リファクタして | refactor this |/| リファクタして | tidy it up |/" $SKILL/reference/detect.md > _ && mv _ $SKILL/reference/detect.md'
-case_ 'row key renamed, page stale'      fail 'for f in $SKILL/SKILL.md $SKILL/reference/detect.md; do
-                                                 sed "s/refactor this |/tidy this up |/" "$f" > _ && mv _ "$f"
-                                               done'
-case_ 'row key renamed everywhere'       ok   'for f in $SKILL/SKILL.md $SKILL/reference/detect.md; do
-                                                 sed "s/refactor this |/tidy this up |/" "$f" > _ && mv _ "$f"
-                                               done
+case_ 'row key renamed, page stale'      fail 'sed "s/refactor this |/tidy this up |/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
+case_ 'row key renamed everywhere'       ok   'sed "s/refactor this |/tidy this up |/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md
                                                sed "s|<td>refactor this</td>|<td>tidy this up</td>|" docs/index.html > _ && mv _ docs/index.html'
 case_ 'page drops a translation row'     fail 'grep -v "<tr><td>easy to use</td>" docs/index.html > _ && mv _ docs/index.html'
 case_ 'page reorders translation rows'   fail 'awk "/<tr><td>easy to use<\/td>/{h=\$0; next} {print} /<tr><td>refactor this<\/td>/{print h}" docs/index.html > _ && mv _ docs/index.html'
@@ -209,13 +186,13 @@ case_ 'no page at all'                   ok   'rm docs/index.html'
 
 # --- the page's copies of the grounding table and the short lock drift ---------
 case_ 'page grounding cell drifts'       fail 'sed "s|<td>a still-applicable preference</td>|<td>standing preferences</td>|" docs/index.html > _ && mv _ docs/index.html'
-case_ 'grounding.md cell drifts'         fail 'sed "s/| a still-applicable preference |/| any remembered preference |/" $SKILL/reference/grounding.md > _ && mv _ $SKILL/reference/grounding.md'
-case_ 'synced edit with & and code'      ok   'sed "s/| a still-applicable preference |/| a still-applicable \`pref\` \& habit |/" $SKILL/reference/grounding.md > _ && mv _ $SKILL/reference/grounding.md
+case_ 'SKILL.md grounding cell drifts'         fail 'sed "s/| a still-applicable preference |/| any remembered preference |/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
+case_ 'synced edit with & and code'      ok   'sed "s/| a still-applicable preference |/| a still-applicable \`pref\` \& habit |/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md
                                                sed "s|<td>a still-applicable preference</td>|<td>a still-applicable <code>pref</code> \&amp; habit</td>|" docs/index.html > _ && mv _ docs/index.html'
-case_ 'grounding row edited everywhere'  ok   'sed "s/| a still-applicable preference |/| any remembered preference |/" $SKILL/reference/grounding.md > _ && mv _ $SKILL/reference/grounding.md
+case_ 'grounding row edited everywhere'  ok   'sed "s/| a still-applicable preference |/| any remembered preference |/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md
                                                sed "s|<td>a still-applicable preference</td>|<td>any remembered preference</td>|" docs/index.html > _ && mv _ docs/index.html'
 case_ 'page short lock drops a slot'     fail 'sed "s/ in &lt;target&gt;//" docs/index.html > _ && mv _ docs/index.html'
-case_ 'lock.md short lock drifts'        fail 'sed "s/; not touching <exclusion>//" $SKILL/reference/lock.md > _ && mv _ $SKILL/reference/lock.md'
+case_ 'SKILL.md short lock drifts'        fail 'sed "s/; not touching <exclusion>//" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
 case_ 'page lock block drops a field'    fail 'grep -v "^- Not doing:" docs/index.html > _ && mv _ docs/index.html'
 case_ 'lock.md block field drifts'       fail 'sed "s/^- Target: <file/- Target: <a file/" $SKILL/reference/lock.md > _ && mv _ $SKILL/reference/lock.md'
 case_ 'lock block edited everywhere'     ok   'sed "s/^- Target: <file/- Target: <a file/" $SKILL/reference/lock.md > _ && mv _ $SKILL/reference/lock.md
@@ -223,10 +200,10 @@ case_ 'lock block edited everywhere'     ok   'sed "s/^- Target: <file/- Target:
 case_ 'phase renamed in the chain only'  fail 'sed "s/RESIDUE -> ASK/LEFTOVER -> ASK/; s/RESIDUE → ASK/LEFTOVER → ASK/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
 case_ 'phase renamed in the table only'  fail 'sed "s/RESIDUE[^ ]* | What genuinely/LEFTOVER | What genuinely/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
 case_ 'phase renamed in SKILL.md only'   fail 'sed "s/RESIDUE/LEFTOVER/g" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
-case_ 'phase renamed everywhere'         ok   'for f in $SKILL/SKILL.md README.md docs/index.html; do
+case_ 'phase renamed everywhere'         ok   'for f in $SKILL/SKILL.md docs/index.html; do
                                                  sed "s/RESIDUE/LEFTOVER/g" "$f" > _ && mv _ "$f"
                                                done'
-case_ 'phase chain drifts in README.md'  fail 'sed "s/RESIDUE → ASK/ASK → RESIDUE/" README.md > _ && mv _ README.md'
+case_ 'phase chain drifts in README.md'  fail 'printf "GATE → GROUND → ASK → RESIDUE → LOCK\n" >> README.md'
 case_ 'an unrelated arrow chain'         ok   'printf "TDD runs RED → GREEN → REFACTOR.\n" >> README.md'
 case_ 'phase chain drifts in the page'   fail 'sed "s/GROUND → RESIDUE/GROUND → EXTRA → RESIDUE/" docs/index.html > _ && mv _ docs/index.html'
 case_ 'the phase chain is deleted'       fail 'grep -v "GATE → GROUND" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
@@ -236,15 +213,7 @@ case_ 'frontmatter name drifts'          fail 'sed "s/^name: clarify/name: clari
 # --- a table that is not the counted one must not inflate either count ---------
 case_ 'an unrelated table in SKILL.md'   ok   'printf "\n| A | B |\n|---|---|\n| x | y |\n| x | y |\n" >> $SKILL/SKILL.md'
 
-# --- `make link` places the skill where each CLI actually reads it ------------
-#
-# The three CLIs look in three different directories, and a link recipe is exactly the kind of
-# thing that is never watched failing: it either wrote a symlink somewhere or it did not. Each
-# case below runs the real recipe against a throwaway HOME and then asserts the tree it left —
-# a recipe that quietly links nothing, or links into a CLI that is not installed, fails here.
-#
-# Default fixture: claude and codex are installed (their home directories exist), agy is not.
-
+# --- make link ----------------------------------------------------------------
 link_case_() {
 	name="link: $1"
 	want=$2
@@ -275,69 +244,51 @@ link_case_() {
 link_case_ 'installed CLIs get a link'   ok   'link' \
 	'[ "$(readlink "$H/.claude/skills/clarify")" = "$S" ] &&
 	 [ "$(readlink "$H/.codex/skills/clarify")" = "$S" ]'
-
 link_case_ 'an absent CLI is skipped'    ok   'link' \
 	'[ ! -e "$H/.gemini" ]'
-
 link_case_ 'agy installed, agy linked'   ok   'link' \
 	'[ "$(readlink "$H/.gemini/antigravity-cli/skills/clarify")" = "$S" ]' \
 	'mkdir -p "$H/.gemini/antigravity-cli"'
-
 link_case_ 'no CLI installed at all'     fail 'link' \
 	'[ ! -e "$H/.claude/skills" ]' \
 	'rm -rf "$H/.claude" "$H/.codex"'
-
 link_case_ 'linking twice is idempotent' ok   'link' \
 	'[ "$(readlink "$H/.claude/skills/clarify")" = "$S" ]' \
 	'make HOME="$H" CODEX_HOME="$H/.codex" link >/dev/null 2>&1'
-
 link_case_ 'a foreign link is refused'   fail 'link' \
 	'[ "$(readlink "$H/.codex/skills/clarify")" = /elsewhere ]' \
 	'mkdir -p "$H/.codex/skills" && ln -s /elsewhere "$H/.codex/skills/clarify"'
-
 link_case_ 'a real directory is refused' fail 'link' \
 	'[ -f "$H/.codex/skills/clarify/keep-me" ]' \
 	'mkdir -p "$H/.codex/skills/clarify" && : > "$H/.codex/skills/clarify/keep-me"'
-
 link_case_ 'AGENT= links only that one'  ok   'link AGENT=codex' \
 	'[ -L "$H/.codex/skills/clarify" ] && [ ! -e "$H/.claude/skills/clarify" ]'
-
 link_case_ 'an unknown AGENT stops'      fail 'link AGENT=nope' \
 	'[ ! -e "$H/.claude/skills/clarify" ]'
-
-# codex and agy both read `<repo>/.agents/skills`, so a project link is two directories, not three.
 link_case_ 'PROJECT= links the repo'     ok   'link PROJECT=proj' \
 	'[ "$(readlink proj/.claude/skills/clarify)" = "$S" ] &&
 	 [ "$(readlink proj/.agents/skills/clarify)" = "$S" ] &&
 	 [ ! -e "$H/.claude/skills/clarify" ]' \
 	'mkdir -p proj'
-
 link_case_ 'SKILLS_DIR= overrides all'   ok   'link SKILLS_DIR=elsewhere/skills' \
 	'[ "$(readlink elsewhere/skills/clarify)" = "$S" ] &&
 	 [ ! -e "$H/.claude/skills/clarify" ]'
-
-# The same checkout reached by another spelling is still ours — relinking and unlinking must agree.
 link_case_ 'our link, another spelling'  ok   'link' \
 	'[ "$(readlink "$H/.codex/skills/clarify")" = "$d/alias/$SKILL" ]' \
 	'ln -s "$d" "$d/alias" && mkdir -p "$H/.codex/skills" && ln -s "$d/alias/$SKILL" "$H/.codex/skills/clarify"'
-
 link_case_ 'unlink takes that spelling'  ok   'unlink' \
 	'[ ! -e "$H/.codex/skills/clarify" ] && [ ! -L "$H/.codex/skills/clarify" ]' \
 	'ln -s "$d" "$d/alias" && mkdir -p "$H/.codex/skills" && ln -s "$d/alias/$SKILL" "$H/.codex/skills/clarify"'
-
 link_case_ 'a dangling link is refused'  fail 'link' \
 	'[ -L "$H/.codex/skills/clarify" ]' \
 	'mkdir -p "$H/.codex/skills" && ln -s "$d/gone" "$H/.codex/skills/clarify"'
-
 link_case_ 'SKILLS_DIR=~ is expanded'    ok   'link SKILLS_DIR=~' \
 	'[ "$(readlink "$H/clarify")" = "$S" ] && [ ! -e "./~" ]'
-
 link_case_ 'unlink removes only ours'    ok   'unlink' \
 	'[ ! -e "$H/.claude/skills/clarify" ] &&
 	 [ "$(readlink "$H/.gemini/antigravity-cli/skills/clarify")" = /elsewhere ]' \
 	'make HOME="$H" CODEX_HOME="$H/.codex" link >/dev/null 2>&1
 	 mkdir -p "$H/.gemini/antigravity-cli/skills" && ln -s /elsewhere "$H/.gemini/antigravity-cli/skills/clarify"'
-
 
 # --- paths make cannot carry ----------------------------------------------------
 refused_without_links() {

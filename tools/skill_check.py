@@ -121,26 +121,16 @@ def check_page(page, skill_text, words):
     grounding = re.search(r"<th>Role</th><th>Source</th>.*?</tbody>", page, re.S)
     rows = re.findall(r"<tr>(<td>.*?)</tr>", grounding[0]) if grounding else []
     same("the grounding table", [[plain(c) for c in re.findall(r"<td>(.*?)</td>", row)] for row in rows],
-         SKILL / "reference" / "grounding.md", table(read(SKILL / "reference" / "grounding.md"), "| Role | Source |"))
+         SKILL_MD, table(skill_text, "| Role | Source |"))
+
+    short = re.search(r"^lock: .*$", skill_text, re.M)
+    same("the short lock", block(r"<pre><code>(lock: .*?)</code></pre>", page),
+         SKILL_MD, re.sub(r"\s+", " ", short[0]) if short else "")
 
     lock_md = SKILL / "reference" / "lock.md"
-    short = re.search(r"^lock: .*$", read(lock_md), re.M)
-    same("the short lock", block(r"<pre><code>(lock: .*?)</code></pre>", page),
-         lock_md, re.sub(r"\s+", " ", short[0]) if short else "")
-
     full = re.search(r"^(## Locked instruction$.*?)^```", read(lock_md), re.M | re.S)
     same("the lock block", block(r"<pre><code>(## Locked instruction.*?)</code></pre>", page),
          lock_md, re.sub(r"\s+", " ", full[1]).strip() if full else "")
-
-
-def check_triggers(words):
-    detect = SKILL / "reference" / "detect.md"
-    rows = table(read(detect), "| Japanese | Lands on the row |")
-    if not rows:
-        miss(detect, "has no trigger table, so nothing was compared")
-    for trigger, word in rows:
-        if word not in words:
-            miss(detect, f"maps {trigger} onto row {word!r}, which the translation table does not define")
 
 
 def main():
@@ -159,7 +149,6 @@ def main():
     check_count(joined, "phase", "phases", len(phases))
     check_count(joined, "evaluative", "evaluative words", len(words))
     check_phases(joined, skill_text, phases)
-    check_triggers(words)
 
     name = re.search(r"^name: *[\"']?([^\"'\s]*)", skill_text, re.M)
     if not name or name[1] != NAME:

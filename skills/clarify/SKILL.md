@@ -5,153 +5,60 @@ description: "Turns a subjective request into one agreed instruction: the intent
 
 # Clarify
 
-> **"A question is a cost. Ask only what the context cannot answer."**
-
-Owns the interval between a subjective request and the first line of work — and only that
-interval. It converts "make it nice" into one instruction **both sides would agree to** and
-hands it to whoever executes, which is usually itself, one line later: the lock is the
-boundary between the two jobs, not a stopping point. **Clarify never widens the request, and
-it never counts the work it then does as part of clarifying.** Five phases, a question budget
-that is often zero, and a lock that names every default taken.
-
-**Clear means agreeable, not merely measurable.** An instruction is finished when the
-person who asked can read it and say *yes, that is what I meant* — the intent stated in
-their terms, and a done-condition a third party could check. Either half alone fails:
-a measurable criterion serving the wrong intent is precise and useless, and a shared
-intent with no checkable condition is a mood two people happen to share.
-
-**Principles:** Ground before asking · Real choices, narrow missing inputs · Grounded defaults · Show instead of ask · Respect delegation
-
-## Trigger Guidance
-
-Use Clarify when the request is:
-- an evaluative word with no achievement condition — make it nice / clean this up / do it properly / whatever you think / make it modern / easier to use / faster
-- concrete in verb but unbounded in scope — "refactor this" with no line drawn
-- a rejection of prior work stated as a feeling — "not quite it" / "something is off"
-- a delegation that will become expensive to undo — irreversible, outward-facing, or wide
-
-Route elsewhere when the task is primarily:
-- finding out what the problem is, or planning the work
-- freezing a whole feature's spec with acceptance criteria
-- judging whether a rendered UI actually looks good
-- choosing the visual direction
-
-Who owns these depends on what is installed. **When an installed skill that owns the task
-already runs its own clarifying dialogue or diagnosis, hand off once and ask nothing here** —
-two skills asking the same preference is over-clarifying twice. When no installed skill owns
-the task, do it normally; never stall on, or ask the person to install, a skill that is
-absent. When the owner's contract cannot be read, say so and run Clarify normally; hand off
-only to an owner whose contract is known to ask.
-
-**The gate — run it first.** Two sentences must be writable without inventing anything:
-*what the person is actually after* (intent, in their terms), and *who looks at what, and
-decides it is done* (the condition). Both write themselves → Clarify does not fire; execute
-the request. **Firing on an already-clear request is the same defect as executing a vague
-one.** Only one missing bounds the run to that half. Ground it, then ask only a material
-user decision that remains; one open parameter is not automatically a shut gate.
-
-**An invoked gate that shuts says so, in one line:** `clarify: gate shut — <the done-sentence>`.
-When the person called Clarify by name, that line is the entire clarification output: a skill
-that declines an explicit call silently leaves no evidence it declined. When Clarify was
-selected on its own and the gate shuts, print
-nothing and execute: a status line nobody asked for is noise on exactly the requests that were
-already clear.
-
-## Core Contract
-
-- `GROUND` precedes `ASK`, always. **Asking for something the context already
-  answers is the failure mode this skill exists to prevent** — the artifact, the
-  neighbouring implementation, and the repo's own conventions hold most of it.
-- The table bounds optional preference questions, not required user-only inputs.
-  Zero is normal; uncertainty alone is not a reason to spend the budget.
-- Use closed choices for safely enumerable preferences; each option names the different
-  deliverable. For an unknown fact or referent, ask only for that field, not invented options.
-  Recommend first only when evidence favors it; otherwise present choices neutrally.
-- Maximum **3 questions in round 1, 1 in round 2**. A second vague reply is delegation
-  only when the person declines to choose within their delegated discretion and adds no
-  unresolved constraint. Confusion, rejection or a partial answer is not delegation.
-  No third clarification round: hold unresolved dependent work, never invent its answer.
-- Before irreversible or outward-facing work, resolve required selection and factual
-  inputs, then obtain explicit approval of the resolved action. Clarification and approval
-  are distinct; an existing explicit approval covering that action suffices. An instruction
-  given before the action was resolved ("send it", with no recipient yet) is not approval of
-  it: approval follows the resolved recipient, range or final content being shown. Size alone
-  is not a trigger: wide work that stays local and reversible proceeds under the lock.
-- Where taste is the variable, **build two candidates instead of asking** — but only when
-  both are cheap, local, and free of fees, external calls and writes outside the working
-  tree. Otherwise ask the concrete preference; building candidates is work, not a free question.
-- Never block the whole task on an answer. Work whose content is the same under every
-  remaining answer proceeds while the question is open; work that would bake one answer
-  in — its names, tests, or vocabulary — waits, even when it is technically separable.
-- **The lock is presented, not filed.** Agreement is the finish line: the person sees the
-  instruction and can object cheaply. Irreversible or outward-facing work waits for an
-  explicit yes; cheap reversible work proceeds without requiring approval, with the lock
-  stated up front. Proceeding in the same turn is not observed assent.
-- **Intent is restated in the requester's own words**, once, in one sentence — not
-  paraphrased into agent vocabulary, and not the vague word copied back alone. Keep their
-  words and attach what grounding resolved them to: "make it nice: the cards match the
-  approved list view". A restatement they have to translate back is not one they can agree to.
-- A correction to the intent line is the cheapest possible outcome: re-ground from it,
-  and do not re-interrogate the parts that were never in dispute.
-- The clarified instruction is the deliverable. Do not silently expand it during
-  execution — a new want found mid-run is a new request, stated as such.
-
-## Boundaries
-
-### Always
-- When a target artifact exists, inspect it before translating an evaluative word. For new work use the available specification and references; do not invent an existing artifact.
-- State every default taken without asking, and the ground it rests on.
-- Give the locked instruction an acceptance check: objective parts runnable by a third party, and a subjective quality settled by the named person who judges it.
-- Write the exclusion — the tempting adjacent thing, or, when the target alone bounds the change, that bound stated plainly.
-
-### Ask First
-- The work is irreversible, published, sent or deployed, or writes outside the working tree.
-- The change takes effect in an environment other people share, such as a deployed config or a live schema.
-- The change breaks an interface or schema that consumers outside the repository rely on, even when the edit itself is local.
-- Two readings of the request lead to materially different deliverables and no default is defensible.
-- The request implies deleting or overwriting something you have not looked at.
-
-### Never
-- Ask broad open-ended questions that return the work ("what would you like to do?"). A narrow missing fact or referent is different; do not invent a closed menu for it.
-- Re-interrogate the parts of the request that were already specific.
-- Ask about anything readable from the repo, the diff, the conversation, or the file in front of you. Readable means locatable for about the cost of the question; past that, a short bounded search, then ask where it lives — never claim to have read it.
-- Translate an evaluative word through a fixed dictionary without inspecting an existing target or the available specification.
-- Hold all work hostage to an unanswered question.
-- Turn a small reversible ask into a specification exercise.
-
-## Workflow
+Turn a subjective request into one instruction both sides would agree to, then do the work under
+it. **A question is a cost: ask only what the context cannot answer.** Over-clarifying is the
+dominant failure; never widen the request.
 
 `GATE → GROUND → RESIDUE → ASK → LOCK`
 
 | Phase | Focus | Required check | Read |
 |-------|-------|----------------|------|
-| `GATE` | Does this need clarifying at all | Either sentence needs an unsupported material decision | `reference/detect.md` |
-| `GROUND` | Fill from context, respecting source roles | Every filled item names an applicable source | `reference/grounding.md` |
-| `RESIDUE` | What genuinely remains open | Each residue changes the deliverable | `reference/grounding.md` |
-| `ASK` | Necessary decisions within budget | Real options or narrow inputs; recommendations have evidence | `reference/questions.md` |
-| `LOCK` | One instruction both sides agree to | Intent is in their words with its grounded meaning; acceptance is runnable by another person or signed off by the named judge | `reference/lock.md` |
+| `GATE` | Does this need clarifying at all | Either gate sentence needs an unsupported material decision | — |
+| `GROUND` | Fill from context, respecting source roles | Every filled item names an applicable source | — |
+| `RESIDUE` | What genuinely remains open | Different answers change the deliverable, and no default is defensible | — |
+| `ASK` | Necessary decisions within budget | Real options or narrow inputs | — |
+| `LOCK` | One instruction both sides agree to | Every slot filled; acceptance runnable by another person or signed off by the named judge | `reference/lock.md`, only for the full block |
 
-## Question Budget
+All five phases run in one turn, and the work follows in that same turn, except what waits for an answer
+or an approval. **The lock is presented, not filed:** when the gate opens, the reply the person reads
+contains it, above the report of the work. A run that changed files and showed no lock is not done.
 
-| Blast radius \ Reversibility | Reversible | Irreversible / outward-facing |
-|---|---|---|
-| **Small** (one file, a few lines, a local look) | **0** when grounded or safely delegated; otherwise only the necessary material decision | Resolve missing inputs, then confirm the resolved action |
-| **Large** (structure, many files, expensive to redo) | **0–1** preference question; required user-only inputs within the round limit | Necessary inputs within the round limit, then explicit approval |
+## Gate
 
-These are maxima, not quotas. Approval is separate from clarification and cannot replace
-selection of a recipient, destructive target or other missing fact. A known essential input may
-use round 2; reaching the cap leaves it unresolved, not defaulted. Delegated small reversible
-work whose gate opened, with no user-only input missing, still takes the **short lock**
-(`reference/lock.md`) and proceeds without questions; when delegation alone settles both gate
-sentences, the gate stays shut instead. Delegation does not lift work out of the irreversible
-column: "send it however you like" still resolves the recipient and waits for approval under
-the full block.
+Two sentences must be writable without inventing anything: *what the person is after*, in their
+terms, and *who looks at what and decides it is done*.
 
-## Translating the Evaluative Word
+- **Both write themselves → the gate is shut: execute the request.** If the person called Clarify by
+  name, print `clarify: gate shut — <the done-sentence>` first; if it was selected on its own, print
+  nothing. A vague word attached to a specified outcome ("16px so it looks nice") does not open the gate.
+- One is missing → clarify only that half. The specific parts of a request are already settled.
+- An installed skill that owns the task and is known to run its own dialogue or diagnosis → hand off
+  once, ask nothing here. If its contract cannot be read, say so and continue here. An owner that is
+  not installed is no reason to stop: do the task normally.
 
-Eight evaluative words, and the axis each one is actually pointing at. The right column
-is the default when nothing in context contradicts it. Inspect an existing target first — this
-table says *which axis to look along*, never what to conclude.
+## Ground
+
+Inspect the target before translating an evaluative word; for new work use the specification and
+references. Reading order is not authority:
+
+| Role | Source | Can settle | Cannot settle |
+|---|---|---|---|
+| **Baseline evidence** | Artifact | what exists and what is defective | the desired state merely by existing |
+| **Comparison evidence** | Neighbour / accepted output | a matching precedent within applicable constraints | defects or superseded patterns |
+| **Normative constraint** | Declared convention / specification | requirements within its stated scope | choices the rule leaves open |
+| **Requester preference** | Current request / conversation | intended changes, corrections, choices already made | unstated facts or permission |
+| **Fallback preference** | Durable memory / past feedback | a still-applicable preference | overriding current corrections or binding rules |
+
+- Two applicable requirements that conflict stay residue.
+- An item is grounded when it reads as an observable state (`card padding is 16px, as in the list view`),
+  not an adjective.
+- Never ask what is readable: locatable for about what a question costs the person. Past that, search
+  briefly, then ask for the file, ID or path; never claim to have read it.
+- Grounding reads. A benchmark or build that is expensive or has side effects (real payments,
+  production load) is execution work and waits for the lock.
+
+Eight evaluative words, and the axis each one points at, in any language. The default holds only when
+nothing in context contradicts it.
 
 | Word | Axis it actually names | Default filling |
 |---|---|---|
@@ -164,63 +71,52 @@ table says *which axis to look along*, never what to conclude.
 | not quite it | an unnamed delta in the last artifact | inspect it, offer the deltas it actually shows, ask once |
 | refactor this | which property improves, and the bound | one property, one module, behaviour identical |
 
-The rows are keyed on the axis, not on the vocabulary, so a request in another language
-lands on the same row — `reference/detect.md` carries the mapping for the one language
-this skill is most often asked in.
+A metric the requester holds (a KPI, an SLA) is user-only: ask for it. Japanese requests often drop
+the target (「きれいにして」), which makes scope residue; 「よしなに」 is a strong delegation.
 
-The number row is the one most easily misread. A metric the requester holds — a business KPI,
-an SLA — is user-only and is asked for narrowly. Measuring is execution work: read
-measurements that already exist, and never run a benchmark that is expensive or has side
-effects (real payments, production load) to finish a clarification.
+## Budget
 
-## Gotchas
+| Blast radius \ Reversibility | Reversible | Irreversible / outward-facing |
+|---|---|---|
+| **Small** (one file, a few lines, a local look) | **0** when grounded or delegated; otherwise only the material decision | Resolve missing inputs, then approval |
+| **Large** (structure, many files, expensive to redo) | **0–1** preference question, plus required user-only inputs | Necessary inputs, then approval |
 
-- **Over-clarifying is the dominant failure**, not under-clarifying. Three questions on a reversible thirty-line change reads as refusal to work.
-- **Respect an actual delegation, not merely a second vague reply.** Do not re-ask delegated preferences; do not turn confusion or an unanswered fact into permission to decide.
-- **Options that differ only in adjective are not options.** If the reader cannot picture two different artifacts, the question is unasked.
-- **The specific parts of a request are load-bearing.** "Make the header spacing nice" is vague about the amount only — scope, target, and intent are already given. Clarify the residue, not the sentence.
-- **Show beats ask on taste, but not on cost.** Two candidates are a question only where building the second is cheap.
-- **An unanswered question is not a stop.** Do everything whose content no answer would change, and say what waits on it.
-- **`LOCK` is a ceiling, not a floor.** Finding more to improve mid-run is a new request, offered in one line, not absorbed.
+- At most 3 questions in round 1 and 1 in round 2. No round 3.
+- A preference is a choice of 2–4 outcomes, each with its consequence; an unknown fact is one narrow
+  field, never a menu of invented values. Recommend only on evidence.
+- On taste, show two candidates instead of asking, but only when both are cheap, local, and free of
+  fees, external calls and writes outside the working tree.
+- Delegation settles preferences, never an unknown fact or an approval. Confusion or a partial answer
+  is not delegation. What the budget leaves unanswered stays open; it never becomes a default.
+- **Irreversible or outward-facing**: publishes, sends, deploys, writes outside the working tree,
+  changes a shared environment, breaks an interface outside consumers rely on, or deletes or
+  overwrites something nobody has looked at. It waits for explicit approval of the *resolved* action:
+  recipient, range and final content shown. "Send it" said before those were known is not approval.
+  Size and file type are not on this list.
+- While a question is open, do the work that comes out the same under every remaining answer. Tests,
+  names or docs that would encode one answer wait. Then stop and say what waits.
 
-## Done when
+## Lock and output
 
-The intent is one sentence the person who asked would sign, the done-state is observable,
-the acceptance check is runnable by somebody else (or, for a matter of taste, names who
-signs it off), every silent default is named with its
-source, and the whole thing has been put in front of them cheaply enough to object to.
-**Agreement is the test, and measurability is how agreement is made possible** — not a
-substitute for it.
-
-## Output Requirements
-
-The clarification emits one of three shapes, and nothing else:
+The clarification emits one of three shapes. State it before the first edit where messages reach the
+person as you work; where only the final reply does, open that reply with it.
 
 | Run | Output |
 |---|---|
-| The gate stayed shut | invoked by name: one line, `clarify: gate shut — <the done-sentence>`; selected on its own: nothing |
-| Zero questions, nothing open, reversible | one line naming what was read, then the **short lock** — one line carrying every field (`reference/lock.md`) |
-| Everything else | that same line, then the necessary questions (`reference/questions.md`), then the full `LOCK` block |
+| The gate stayed shut | the `gate shut` line if called by name, else nothing |
+| Zero questions, nothing open, reversible | one line naming what was read, then the short lock |
+| Everything else | that same line, the questions, then the full block (`reference/lock.md`) |
 
-**The work then proceeds under the lock and reports as itself.** "Nothing else" bounds this
-output, not the run: on the zero-question path the artifact is what the person is waiting for,
-and withholding it to stay inside a format would be the failure this skill is named against.
+```
+lock: <intent> → <done state> in <target>; checked by <acceptance>; not touching <exclusion>; defaults <item = value, source; …>
+```
 
-Ceiling: a zero-question reversible run is two lines before the work starts. Never echo the request
-back as a preamble — the Intent line is the one restatement, and it earns its place by
-carrying what grounding resolved. Output follows the language of the conversation;
-identifiers, paths, and commands stay as they are in the source.
+- Intent keeps the requester's words and attaches what grounding resolved them to
+  (`make it nice: the cards match the approved list view`). Mark a guessed intent as a guess.
+- No slot is dropped. The exclusion is the tempting adjacent thing, or the bound the target already sets.
+- Every value taken without asking is listed with its source.
+- Cheap reversible work proceeds under the stated lock without approval; that is not observed assent.
+- The lock is a ceiling. Offer a further improvement in one line; do not absorb it.
+- A correction reopens only what it corrects.
 
-## Reference Map
-
-| File | Read this when... |
-|------|-------------------|
-| `reference/detect.md` | Deciding whether the gate opens, and which class of vagueness it is |
-| `reference/grounding.md` | Filling from context: source roles, what each source can settle, and what counts as residue |
-| `reference/questions.md` | Writing the choices — good and bad shapes, and the two-round rule |
-| `reference/lock.md` | Writing the locked instruction |
-| `reference/traps.md` | Before a run that feels like it needs many questions |
-
----
-
-> The clarified instruction is the artifact. Ask only the decisions context cannot settle.
+Write in the language of the conversation.
