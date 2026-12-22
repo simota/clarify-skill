@@ -12,58 +12,96 @@
 
 set -u
 
-# The caller's make variables must not reach the cases: `PROJECT=… make test` would otherwise send
-# every link case into that real repository, and `make test AGENT=codex` arrives through MAKEFLAGS.
 unset PROJECT AGENT SKILLS_DIR CODEX_HOME MAKEFLAGS MFLAGS MAKELEVEL
 
+SELF=$(cd "$(dirname "$0")" && pwd)/$(basename "$0")
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 SKILL=skills/clarify
+FILTER=${CASE:-}
+
+run_shards() {
+	jobs=${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}
+	OUT=$(mktemp -d "${TMPDIR:-/tmp}/clarify-check.XXXXXX") || exit 1
+	trap 'rm -rf "$OUT"' EXIT
+	i=0
+	while [ "$i" -lt "$jobs" ]; do
+		SHARD=$i SHARDS=$jobs sh "$SELF" >"$OUT/$i" 2>&1 &
+		i=$((i + 1))
+	done
+	wait
+	cat "$OUT"/* | grep -v -e '^ok ' -e '^shard '
+	[ -z "${V:-}" ] || cat "$OUT"/* | grep '^ok '
+	passed=$(cat "$OUT"/* | grep -c '^ok ')
+	failed=$(cat "$OUT"/* | grep -c '^FAIL ')
+	selected=$(sed -n 's/^shard finished, selected //p' "$OUT"/* | sort -u)
+	case $selected in
+	'' | *[!0-9]*) echo "INCOMPLETE a shard did not finish; its output is above"; exit 1 ;;
+	esac
+	if [ "$(grep -l '^shard finished' "$OUT"/* | wc -l)" -ne "$jobs" ] || [ $((passed + failed)) -ne "$selected" ]; then
+		echo "INCOMPLETE $selected cases selected, $((passed + failed)) reported"; exit 1
+	fi
+	[ "$selected" -gt 0 ] || { echo "no case name contains '$FILTER'"; exit 1; }
+	echo "$passed passed, $failed failed, of $selected selected${FILTER:+ by '$FILTER'}  (V=1 lists them)"
+	[ "$failed" -eq 0 ]
+}
+
+[ -n "${SHARD:-}" ] || { run_shards; exit; }
+
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/clarify-check.XXXXXX") || exit 1
 trap 'rm -rf "$TMP"' EXIT
+selected=0
 
-pass=0
-fail=0
-
-# A count claim may wrap over a line break; mutations that remove one map newlines to this byte first.
 NL=$(printf '\001')
 
-# copy_ <name> — a throwaway copy of the tree, printed as a path. Every case mutates its own.
+mine() {
+	case $1 in *"$FILTER"*) ;; *) return 1 ;; esac
+	selected=$((selected + 1))
+	[ $((selected % SHARDS)) -eq "$SHARD" ]
+}
+
+copy_to() {
+	mkdir -p "$1/skills" &&
+	cp -R "$SRC/Makefile" "$SRC/README.md" "$SRC/docs" "$SRC/eval" "$SRC/tools" "$1/" &&
+	cp -R "$SRC/$SKILL" "$1/skills/" || exit 1
+}
+
 copy_() {
 	d=$TMP/$(printf '%s' "$1" | tr -c 'a-zA-Z0-9' '_')
-	rm -rf "$d"
-	mkdir -p "$d/skills" || exit 1
-	cp -R "$SRC/Makefile" "$SRC/README.md" "$SRC/docs" "$SRC/eval" "$d/" || exit 1
-	cp -R "$SRC/$SKILL" "$d/skills/" || exit 1
+	copy_to "$d"
 	printf '%s' "$d"
 }
 
-# case <name> <ok|fail> <setup-shell-run-inside-the-copy> [indir|foreign]
+ok() { printf 'ok     %s\n' "$1"; }
+
+not_ok() {
+	printf 'FAIL   %s: %s\n' "$1" "$2"
+	[ ! -s "$TMP/log" ] || sed 's/^/         /' "$TMP/log"
+	printf "         rerun: make test CASE='%s'\n" "$1"
+}
+
+exited_as() {
+	if [ "$1" = ok ]; then [ "$2" -eq 0 ]; else [ "$2" -ne 0 ]; fi
+}
+
 case_() {
 	name=$1
 	want=$2
 	setup=$3
 	where=${4:-indir}
-
+	mine "$name" || return 0
 	d=$(copy_ "$name")
+	: >"$TMP/log"
 
-	if [ -n "$setup" ]; then
-		( cd "$d" && eval "$setup" ) || { printf 'SETUP  %s\n' "$name"; fail=$((fail + 1)); return; }
+	if [ -n "$setup" ] && ! ( cd "$d" && eval "$setup" ) >"$TMP/log" 2>&1; then
+		not_ok "$name" 'the setup itself failed'; return
 	fi
-
 	if [ "$where" = foreign ]; then
-		( cd / && make -f "$d/Makefile" check ) >/dev/null 2>&1
+		( cd / && make -f "$d/Makefile" check ) >"$TMP/log" 2>&1
 	else
-		( cd "$d" && make check ) >/dev/null 2>&1
+		( cd "$d" && make check ) >"$TMP/log" 2>&1
 	fi
 	got=$?
-
-	if [ "$want" = ok ] && [ "$got" -eq 0 ]; then
-		pass=$((pass + 1)); printf 'ok     %s\n' "$name"
-	elif [ "$want" = fail ] && [ "$got" -ne 0 ]; then
-		pass=$((pass + 1)); printf 'ok     %s\n' "$name"
-	else
-		fail=$((fail + 1)); printf 'FAIL   %s (want %s, exit %s)\n' "$name" "$want" "$got"
-	fi
+	if exited_as "$want" "$got"; then ok "$name"; else not_ok "$name" "want $want, make check exited $got"; fi
 }
 
 # --- the tree is clean -------------------------------------------------------
@@ -207,42 +245,30 @@ case_ 'an unrelated table in SKILL.md'   ok   'printf "\n| A | B |\n|---|---|\n|
 #
 # Default fixture: claude and codex are installed (their home directories exist), agy is not.
 
-# link_case <name> <ok|fail> <make-args> <assertion> [<setup>]
-#   The assertion runs inside the copy with $H as the fake home and $S as the skill it should
-#   point at; a non-zero exit fails the case even when make itself exited as expected.
 link_case_() {
-	name=$1
+	name="link: $1"
 	want=$2
 	margs=$3
 	assert=$4
 	setup=${5:-}
-
-	d=$(copy_ "link_$name")
+	mine "$name" || return 0
+	d=$(copy_ "$name")
 	H=$d/home
 	mkdir -p "$H/.claude" "$H/.codex" || exit 1
-	# make resolves its own directory physically, so the link it writes names the physical path.
-	# Comparing against `$d` would fail on any machine where the scratch tree sits under a
-	# symlink — /tmp on macOS, for one — for a reason that has nothing to do with the recipe.
 	S=$(cd "$d/$SKILL" && pwd -P)
+	: >"$TMP/log"
 
-	if [ -n "$setup" ]; then
-		( cd "$d" && H=$H S=$S eval "$setup" ) || { printf 'SETUP  %s\n' "$name"; fail=$((fail + 1)); return; }
+	if [ -n "$setup" ] && ! ( cd "$d" && H=$H S=$S eval "$setup" ) >"$TMP/log" 2>&1; then
+		not_ok "$name" 'the setup itself failed'; return
 	fi
-
-	( cd "$d" && make HOME="$H" CODEX_HOME="$H/.codex" $margs ) >/dev/null 2>&1
+	( cd "$d" && make HOME="$H" CODEX_HOME="$H/.codex" $margs ) >"$TMP/log" 2>&1
 	got=$?
-
-	if [ "$want" = ok ] && [ "$got" -ne 0 ]; then
-		fail=$((fail + 1)); printf 'FAIL   link: %s (make exited %s, want 0)\n' "$name" "$got"; return
-	fi
-	if [ "$want" = fail ] && [ "$got" -eq 0 ]; then
-		fail=$((fail + 1)); printf 'FAIL   link: %s (make exited 0, want non-zero)\n' "$name"; return
-	fi
-
-	if ( cd "$d" && H=$H S=$S eval "$assert" ); then
-		pass=$((pass + 1)); printf 'ok     link: %s\n' "$name"
+	if ! exited_as "$want" "$got"; then
+		not_ok "$name" "want $want, make $margs exited $got"
+	elif ( cd "$d" && H=$H S=$S eval "$assert" ); then
+		ok "$name"
 	else
-		fail=$((fail + 1)); printf 'FAIL   link: %s (make exited %s as expected, tree is wrong)\n' "$name" "$got"
+		not_ok "$name" "make $margs exited $got as expected, but the tree it left is wrong"
 	fi
 }
 
@@ -313,66 +339,60 @@ link_case_ 'unlink removes only ours'    ok   'unlink' \
 	 mkdir -p "$H/.gemini/antigravity-cli/skills" && ln -s /elsewhere "$H/.gemini/antigravity-cli/skills/clarify"'
 
 
-# --- a destination make cannot carry is refused, not mis-linked ------------------
-#
-# Make splits paths on whitespace, so these cannot go through link_case_'s word-split arguments.
-space_case_() {
+# --- paths make cannot carry ----------------------------------------------------
+refused_without_links() {
 	name=$1
-	var=$2
-	d=$(copy_ "space_$name")
-	H=$d/home
-	mkdir -p "$H/.claude" "$H/my" "$H/my proj" || exit 1
-	( cd "$d" && make HOME="$H" "$var=$H/my proj" link ) >/dev/null 2>&1
-	got=$?
-	if [ "$got" -ne 0 ] && [ -z "$(find "$H" -type l)" ]; then
-		pass=$((pass + 1)); printf 'ok     link: %s\n' "$name"
+	root=$2
+	shift 2
+	if ( cd "$d" && make "$@" link ) >"$TMP/log" 2>&1; then
+		not_ok "$name" 'make link exited 0'
+	elif [ -n "$(find "$root" -type l)" ]; then
+		not_ok "$name" "refused, but left $(find "$root" -type l)"
 	else
-		fail=$((fail + 1)); printf 'FAIL   link: %s (exit %s, links: %s)\n' "$name" "$got" "$(find "$H" -type l)"
+		ok "$name"
 	fi
 }
-space_case_ 'PROJECT with a space refused'    PROJECT
-space_case_ 'SKILLS_DIR with a space refused' SKILLS_DIR
 
-# `~` expands to HOME, so a spaced HOME reaches the destination through it and must be refused.
-d=$(copy_ 'tilde into spaced home')
-mkdir -p "$d/h sp" "$d/h"
-if ! ( cd "$d" && make HOME="$d/h sp" SKILLS_DIR='~/skills' link ) >/dev/null 2>&1 && [ -z "$(find "$d/h" "$d/h sp" -type l)" ]; then
-	pass=$((pass + 1)); printf 'ok     link: SKILLS_DIR=~/… under a spaced HOME refused\n'
-else
-	fail=$((fail + 1)); printf 'FAIL   link: SKILLS_DIR=~/… under a spaced HOME refused\n'
+for var in PROJECT SKILLS_DIR; do
+	name="link: $var with a space refused"
+	mine "$name" || continue
+	d=$(copy_ "$name")
+	mkdir -p "$d/home/.claude" "$d/home/my" "$d/home/my proj"
+	refused_without_links "$name" "$d/home" HOME="$d/home" "$var=$d/home/my proj"
+done
+
+name='link: SKILLS_DIR=~/… under a spaced HOME refused'
+if mine "$name"; then
+	d=$(copy_ "$name")
+	mkdir -p "$d/homes/h sp" "$d/homes/h"
+	refused_without_links "$name" "$d/homes" HOME="$d/homes/h sp" SKILLS_DIR='~/skills'
 fi
 
-# A spaced HOME does not build the destination when PROJECT= does, so it is not refused there.
-d=$(copy_ 'spaced home, project dest')
-mkdir -p "$d/h sp" "$d/proj"
-if ( cd "$d" && make HOME="$d/h sp" PROJECT="$d/proj" link ) >/dev/null 2>&1 && [ -L "$d/proj/.claude/skills/clarify" ]; then
-	pass=$((pass + 1)); printf 'ok     link: a spaced HOME is fine under PROJECT=\n'
-else
-	fail=$((fail + 1)); printf 'FAIL   link: a spaced HOME is fine under PROJECT=\n'
+name='link: a spaced HOME is fine under PROJECT='
+if mine "$name"; then
+	d=$(copy_ "$name")
+	mkdir -p "$d/h sp" "$d/proj"
+	( cd "$d" && make HOME="$d/h sp" PROJECT="$d/proj" link ) >"$TMP/log" 2>&1
+	if [ -L "$d/proj/.claude/skills/clarify" ]; then ok "$name"; else not_ok "$name" 'no link in the project'; fi
 fi
 
-# `make -f` through a path with a space cannot find itself; it must say why, not fail on a half path.
-d=$TMP/'sp ace'
-mkdir -p "$d/skills" && cp -R "$SRC/Makefile" "$SRC/README.md" "$SRC/docs" "$SRC/eval" "$d/" && cp -R "$SRC/$SKILL" "$d/skills/"
-if ( cd / && make -f "$d/Makefile" check ) 2>&1 | grep -q 'contains whitespace'; then
-	pass=$((pass + 1)); printf 'ok     a spaced repo path via -f is explained\n'
-else
-	fail=$((fail + 1)); printf 'FAIL   a spaced repo path via -f is explained\n'
-fi
-if ( cd "$d" && make check ) >/dev/null 2>&1; then
-	pass=$((pass + 1)); printf 'ok     a spaced repo path from inside still checks\n'
-else
-	fail=$((fail + 1)); printf 'FAIL   a spaced repo path from inside still checks\n'
+name='a spaced repo path via -f is explained'
+if mine "$name"; then
+	copy_to "$TMP/sp ace"
+	( cd / && make -f "$TMP/sp ace/Makefile" check ) >"$TMP/log" 2>&1
+	if grep -q 'contains whitespace' "$TMP/log"; then ok "$name"; else not_ok "$name" 'the message does not say why'; fi
 fi
 
-# Glob characters in the repo path are not whitespace; -f through them must still work.
-d=$TMP/'glob[1]'
-mkdir -p "$d/skills" && cp -R "$SRC/Makefile" "$SRC/README.md" "$SRC/docs" "$SRC/eval" "$d/" && cp -R "$SRC/$SKILL" "$d/skills/"
-if ( cd / && make -f "$d/Makefile" check ) >/dev/null 2>&1; then
-	pass=$((pass + 1)); printf 'ok     a repo path with [ ] via -f still checks\n'
-else
-	fail=$((fail + 1)); printf 'FAIL   a repo path with [ ] via -f still checks\n'
+name='a spaced repo path from inside still checks'
+if mine "$name"; then
+	copy_to "$TMP/in side"
+	if ( cd "$TMP/in side" && make check ) >"$TMP/log" 2>&1; then ok "$name"; else not_ok "$name" 'make check failed'; fi
 fi
 
-printf '\n%s passed, %s failed\n' "$pass" "$fail"
-[ "$fail" -eq 0 ]
+name='a repo path with [ ] via -f still checks'
+if mine "$name"; then
+	copy_to "$TMP/glob[1]"
+	if ( cd / && make -f "$TMP/glob[1]/Makefile" check ) >"$TMP/log" 2>&1; then ok "$name"; else not_ok "$name" 'make check failed'; fi
+fi
+
+echo "shard finished, selected $selected"
