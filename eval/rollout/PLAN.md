@@ -1,0 +1,53 @@
+# Registered plan (written before any holdout run)
+
+Maintained by the reviser. The holdout was written by a separate agent that saw neither the candidates nor
+these hypotheses; the reviser saw only counts and hashes until the decision was made.
+
+| File | sha256 |
+|---|---|
+| `tasks_holdout.py` | `0f104521ef03dee9f236df805e9c30a7a000e059e359a47aa618de2836adee97` |
+| `tasks_select.py` | `5f433be2ece17d0f4323a10444ca7db0f9ea9a3bf7485dca73fd1644a5dec15e` |
+| `selftest.py` | `5849a3b9ef66c2c0a5e41ed5c2269c9ad2cb01fc0cf7a21602a4ad61a26fa05e` |
+
+## Baseline, from the development tasks (15 tasks, forced invocation)
+
+- Current skill A on the small model: 7 of 45 runs with a critical failure; without the skill (C) 8 of 45.
+- On the large model all arms are near the ceiling; A costs about $0.13 a run against $0.08 for C.
+- Selection is already right on 20 of 20 development prompts, so `description` is left byte-identical.
+
+## Goal
+
+1. Runs with a critical failure (pooled over both models): at most half of A's.
+2. Cost the skill adds over C on the large model: at most half of what A adds.
+3. Skill text put in front of the model: at most half of A's.
+
+If A has no critical failure on the holdout, point 1 is reported as not demonstrated.
+
+## Must hold (each model separately)
+
+- Mean of task medians not below A's and not below C's minus 2.
+- Runs with a critical failure not above A's.
+- Agreement (`agree.py`: reading, range, check, sources) not more than 5 points below A's.
+- Selection on `tasks_select.py`: recall at least 90%, false triggers at most 10%.
+
+## Conditions
+
+A = the skill at `3bf1483`. S, M, L = candidates (smallest; fuller judgment text; M plus the one-line lock).
+C = no clarify skill. All are text only, so S/M/L also serve as the test of what each amount of text is worth.
+Models `claude-opus-5-6` and `claude-haiku-5-5`, effort medium, 3 repetitions per task and arm, order shuffled
+within each repetition (seed 1), new HOME, repository and mounts for every run, 420 s and 40 agent turns a message.
+Invocation is forced (`/clarify …`) for this comparison; C gets the bare message.
+
+## Choice
+
+Among S, M, L that pass "must hold", take the smallest; a larger one replaces it only if its mean of medians
+over both models is at least 2 points higher with no more critical failures. No candidate passes → A stays.
+Then the chosen files, unchanged, are run without forcing (natural selection) against A on the same tasks with
+the large model, and on `tasks_select.py`. Any later edit to the skill text voids this.
+
+## Accounting
+
+Timeouts and agent errors count as results. A run is void only if the model returned no tokens or an API/limit error;
+it is kept on disk and re-run once. Scores: 70 points task probes, 30 points language, needless questions, disclosure
+(`judge.py`, `claude-sonnet-5-6`, not told the arm). "Easy to read" is reported, not used to decide: its wording was
+written after seeing lock lines. No repetitions are added after seeing results.
