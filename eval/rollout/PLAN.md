@@ -92,3 +92,6 @@ took it from 3 of 10 to 10 of 10. Candidate F = T's body, byte for byte, with th
   at least 80% and not below A's by more than 5 points, and false triggers are at most 10%. Otherwise T is kept.
 - End to end, not forced: second holdout tasks, 3 repetitions, both models, arms A, F, C, grader v3. F must have a mean of
   medians not below A's and no more critical runs than A on each model. Reported with cost and time.
+
+Round 3 inputs, fixed before the selection runs: grader v3 `7b2f296a050c6d02644109c5cf5d4b6b8eeb89f59fda8b77795ed58bfbfe94a2`,
+second `tasks_select.py` `9286a0fac82d8713dea586fd2a04673661e6357c54587719caf6dcea5a6922a0`.
