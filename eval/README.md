@@ -1,5 +1,8 @@
 # Evaluation records
 
+Real agent runs are in `eval/rollout/README.md`. Everything below is the earlier design review by hand; it describes the
+skill as it was up to `3bf1483`.
+
 This directory publishes the human-readable subset of the completed design review.
 These are synthetic contract witnesses, not transcripts from an agent or CLI rollout.
 They must not be reported as empirical gate accuracy, task success, or user-attention savings.
@@ -47,7 +50,7 @@ make check
 make test
 ```
 
-These validate references, counts, identifiers and installation behavior, and CI runs both on
+These validate references, that `SKILL.md` is the evaluated text, and installation behavior, and CI runs both on
 Linux and macOS. They do not execute the 128 requests or establish semantic correctness.
 
 ## Remaining work

@@ -81,9 +81,14 @@ case_() {
 	d=$(copy_ "$name")
 	: >"$TMP/log"
 
+	if [ -z "$STALE" ]; then
+		mkdir -p "$d/$SKILL/reference" && printf '# Sample\n' >"$d/$SKILL/reference/sample.md" &&
+		printf '\nSee `reference/sample.md`.\n' >>"$d/$SKILL/SKILL.md" || exit 1
+	fi
 	if [ -n "$setup" ] && ! ( cd "$d" && eval "$setup" ) >"$TMP/log" 2>&1; then
 		not_ok "$name" 'the setup itself failed'; return
 	fi
+	[ -n "$STALE" ] || ( cd "$d" && make adopt ) >"$TMP/log" 2>&1 || { not_ok "$name" 'make adopt failed'; return; }
 	if [ "$where" = foreign ]; then
 		( cd / && make -f "$d/Makefile" check ) >"$TMP/log" 2>&1
 	else
@@ -93,18 +98,21 @@ case_() {
 	if exited_as "$want" "$got"; then ok "$name"; else not_ok "$name" "want $want, make check exited $got"; fi
 }
 
+stale_() { STALE=1; case_ "$@"; STALE=; }
+STALE=
+
 # --- the tree is clean -------------------------------------------------------
-case_ 'clean tree'                       ok   ''
-case_ 'clean tree, foreign cwd via -f'   ok   '' foreign
+stale_ 'clean tree'                      ok   ''
+stale_ 'clean tree, foreign cwd via -f'  ok   '' foreign
 
 # --- a cited reference does not resolve --------------------------------------
 case_ 'missing ref, lower-case name'     fail 'printf "See \`nonexistent-file.md\`.\n" >> $SKILL/SKILL.md'
-case_ 'missing ref, capitalised name'    fail 'printf "See \`NOTREAL.md\`.\n" >> $SKILL/reference/lock.md'
+case_ 'missing ref, capitalised name'    fail 'printf "See \`NOTREAL.md\`.\n" >> $SKILL/reference/sample.md'
 case_ 'missing ref, new root .md'        fail 'printf "See \`nonexistent-file.md\`.\n" > CONTRIBUTING.md'
 case_ 'missing ref with a folder'        fail 'printf "See \`skills/clarify/reference/gone.md\`.\n" >> README.md'
 case_ 'missing ref under eval/'          fail 'printf "See \`eval/nope.md\`.\n" >> README.md'
 case_ 'missing ref spelled with ./'      fail 'printf "See \`./reference/gone.md\`.\n" >> $SKILL/SKILL.md'
-case_ 'ref spelled with ./ that resolves' ok  'printf "See \`./reference/lock.md\`.\n" >> $SKILL/SKILL.md'
+case_ 'ref spelled with ./ that resolves' ok  'printf "See \`./reference/sample.md\`.\n" >> $SKILL/SKILL.md'
 case_ 'skill cites a repo-only path'     fail 'printf "See \`eval/README.md\`.\n" >> $SKILL/SKILL.md'
 case_ 'markdown link to a missing file'  fail 'printf "See [gone](reference/gone.md).\n" >> $SKILL/SKILL.md'
 case_ 'link example in a code fence'     ok   'printf "\n\`\`\`markdown\nSee [the notes](NOTES.md).\n\`\`\`\n" >> README.md'
@@ -113,15 +121,15 @@ case_ 'link example in an indented fence' ok  'printf "\n   \`\`\`markdown\n   S
 case_ 'CRLF fence still closes'          fail 'printf "\r\n\`\`\`sh\r\nx\r\n\`\`\`\r\n\r\nSee [g](gone.md).\r\n" >> README.md'
 case_ 'link example in a ~~~ fence'      ok   'printf "\n~~~markdown\nSee [the notes](NOTES.md).\n~~~\n" >> README.md'
 case_ 'link example in inline code'      ok   'printf "Use \`[x](notes.md)\` syntax.\n" >> README.md'
-case_ 'markdown link that resolves'      ok   'printf "See [lock](reference/lock.md).\n" >> $SKILL/SKILL.md'
+case_ 'markdown link that resolves'      ok   'printf "See [sample](reference/sample.md).\n" >> $SKILL/SKILL.md'
 case_ 'missing link with an anchor'      fail 'printf "See [d](missing.md#section).\n" >> README.md'
 case_ 'missing link in angle brackets'   fail 'printf "See [d](<missing.md>).\n" >> README.md'
-case_ 'angle-bracket link that resolves' ok   'printf "See [lock](<reference/lock.md>).\n" >> $SKILL/SKILL.md'
+case_ 'angle-bracket link that resolves' ok   'printf "See [sample](<reference/sample.md>).\n" >> $SKILL/SKILL.md'
 case_ 'missing link with a title'        fail 'printf "See [d](gone.md \"Title\").\n" >> README.md'
-case_ 'anchored link that resolves'      ok   'printf "See [lock](reference/lock.md#field-rules \"Rules\").\n" >> $SKILL/SKILL.md'
+case_ 'anchored link that resolves'      ok   'printf "See [sample](reference/sample.md#sample \"Rules\").\n" >> $SKILL/SKILL.md'
 case_ 'missing ref, new .md in skill'    fail 'printf "See \`nonexistent-file.md\`.\n" > $SKILL/NOTES.md'
 case_ 'reference dir deleted, foreign'   fail 'rm -rf $SKILL/reference' foreign
-case_ 'lock.md deleted, foreign cwd'     fail 'rm $SKILL/reference/lock.md' foreign
+case_ 'cited file deleted, foreign'     fail 'rm $SKILL/reference/sample.md' foreign
 
 # --- a reference file exists that SKILL.md never names ------------------------
 case_ 'orphan file in reference/'        fail 'printf "# Orphan\n" > $SKILL/reference/orphan.md'
@@ -144,74 +152,16 @@ case_ 'cd ../ outside any code span'     ok   'printf "Run \`make link\`, then c
 # --- a relative path in an install example is not a parent reference ----------
 case_ 'relative PROJECT= in a fence'     ok   'printf "\n\`\`\`sh\nmake link PROJECT=../sibling-repo\n\`\`\`\n" >> README.md'
 
-# --- the phase count drifts from the Workflow table ---------------------------
-case_ 'phase count drifts in README.md'  fail 'printf "It has four phases.\n" >> README.md'
-case_ 'phase count drifts in a ref file' fail 'printf "The four-phase workflow.\n" >> $SKILL/reference/lock.md'
-case_ 'phase count wrapped over a line'  fail 'printf "A four\nphase workflow.\n" >> README.md'
-case_ 'any digit + phases is a claim'    fail 'printf "Release takes 2 phases of review.\n" >> README.md'
-case_ 'digit claim before "of…" word'    fail 'printf "Clarify runs 6 phases offering one question each.\n" >> README.md'
-case_ 'page digit claim "N phases of"'   fail 'sed "s|>Five phases</a>|>The 6 phases of clarify</a>|" docs/index.html > _ && mv _ docs/index.html'
-case_ 'digit count drifts in README.md'  fail 'printf "The workflow has 6 phases.\n" >> README.md'
-case_ 'hyphenated digit phase claim'     fail 'printf "The 6-phase workflow.\n" >> README.md'
-case_ 'hyphenated digit word claim'      fail 'printf "The 9-evaluative-word table.\n" >> README.md'
-case_ 'title-case digit phase claim'     fail 'printf "The 6 Phases of it.\n" >> README.md'
-case_ 'title-case digit word claim'      fail 'printf "Runs 9 Evaluative Words.\n" >> README.md'
-case_ 'digit word count drifts in prose' fail 'printf "Nine evaluative words? No: 9 evaluative words.\n" >> $SKILL/reference/lock.md'
-case_ 'number word inside another word'  ok   'printf "Each lock is written\nphase by phase.\n" >> README.md'
-case_ 'phase chain wrapped over a line'  ok   'printf "The workflow runs GATE → GROUND →\nRESIDUE → ASK → LOCK.\n" >> README.md'
-case_ 'table separator written spaced'   ok   'sed "s/^|-------|-------|----------------|------|$/| ----- | ----- | ----- | ----- |/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md
-                                               grep -q "^| ----- | ----- |" $SKILL/SKILL.md'
-case_ 'phase digit drifts in the page'   fail 'sed "s|>5</b><span>phases|>6</b><span>phases|" docs/index.html > _ && mv _ docs/index.html'
-case_ 'phase prose drifts from check'    fail 'for f in $SKILL/SKILL.md README.md docs/index.html; do
-                                                 tr "\n" "\001" < "$f" | sed -E "s/[Ff]ive([- $NL])phase/the\1phase/g; s|>5</b><span>phases|>5</b><span>steps|" | tr "\001" "\n" > _ && mv _ "$f"
-                                               done'
-case_ 'a 6th phase row, prose stale'     fail 'awk "{print} /^\\| \`LOCK\` \\|/{print \"| \`FAKE\` | Does it? | Never | — |\"}" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
-
-# --- the evaluative-word count drifts from the translation table ---------------
-case_ 'word count drifts in SKILL.md'    fail 'sed "s/Eight evaluative words/Seven evaluative words/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
-case_ 'word count drifts in a ref file'  fail 'printf "The seven evaluative words.\n" >> $SKILL/reference/lock.md'
-case_ 'word digit drifts in the page'    fail 'sed "s|>8</b><span>evaluative words|>9</b><span>evaluative words|" docs/index.html > _ && mv _ docs/index.html'
-case_ 'word prose drifts from check'     fail 'for f in $SKILL/SKILL.md README.md docs/index.html; do
-                                                 tr "\n" "\001" < "$f" | sed -E "s/[Ee]ight([- $NL])evaluative/the\1evaluative/g; s|>8</b><span>evaluative words|>8</b><span>trigger words|" | tr "\001" "\n" > _ && mv _ "$f"
-                                               done'
-case_ 'a 9th word row, prose stale'      fail 'awk "{print} /^\\| refactor this \\|/{print \"| tidy it up \\| Something \\| Something |\"}" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
-
-# --- an identifier drifts between the files that share it ----------------------
-case_ 'row key renamed, page stale'      fail 'sed "s/refactor this |/tidy this up |/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
-case_ 'row key renamed everywhere'       ok   'sed "s/refactor this |/tidy this up |/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md
-                                               sed "s|<td>refactor this</td>|<td>tidy this up</td>|" docs/index.html > _ && mv _ docs/index.html'
-case_ 'page drops a translation row'     fail 'grep -v "<tr><td>easy to use</td>" docs/index.html > _ && mv _ docs/index.html'
-case_ 'page reorders translation rows'   fail 'awk "/<tr><td>easy to use<\/td>/{h=\$0; next} {print} /<tr><td>refactor this<\/td>/{print h}" docs/index.html > _ && mv _ docs/index.html'
-case_ 'no page at all'                   ok   'rm docs/index.html'
-
-# --- the page's copies of the grounding table and the short lock drift ---------
-case_ 'page grounding cell drifts'       fail 'sed "s|<td>a still-applicable preference</td>|<td>standing preferences</td>|" docs/index.html > _ && mv _ docs/index.html'
-case_ 'SKILL.md grounding cell drifts'         fail 'sed "s/| a still-applicable preference |/| any remembered preference |/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
-case_ 'synced edit with & and code'      ok   'sed "s/| a still-applicable preference |/| a still-applicable \`pref\` \& habit |/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md
-                                               sed "s|<td>a still-applicable preference</td>|<td>a still-applicable <code>pref</code> \&amp; habit</td>|" docs/index.html > _ && mv _ docs/index.html'
-case_ 'grounding row edited everywhere'  ok   'sed "s/| a still-applicable preference |/| any remembered preference |/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md
-                                               sed "s|<td>a still-applicable preference</td>|<td>any remembered preference</td>|" docs/index.html > _ && mv _ docs/index.html'
-case_ 'page short lock drops a slot'     fail 'sed "s/ in &lt;target&gt;//" docs/index.html > _ && mv _ docs/index.html'
-case_ 'SKILL.md short lock drifts'        fail 'sed "s/; not touching <exclusion>//" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
-case_ 'page lock block drops a field'    fail 'grep -v "^- Not doing:" docs/index.html > _ && mv _ docs/index.html'
-case_ 'lock.md block field drifts'       fail 'sed "s/^- Target: <file/- Target: <a file/" $SKILL/reference/lock.md > _ && mv _ $SKILL/reference/lock.md'
-case_ 'lock block edited everywhere'     ok   'sed "s/^- Target: <file/- Target: <a file/" $SKILL/reference/lock.md > _ && mv _ $SKILL/reference/lock.md
-                                               sed "s/^- Target: *&lt;file/- Target:         \&lt;a file/" docs/index.html > _ && mv _ docs/index.html'
-case_ 'phase renamed in the chain only'  fail 'sed "s/RESIDUE -> ASK/LEFTOVER -> ASK/; s/RESIDUE → ASK/LEFTOVER → ASK/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
-case_ 'phase renamed in the table only'  fail 'sed "s/RESIDUE[^ ]* | What genuinely/LEFTOVER | What genuinely/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
-case_ 'phase renamed in SKILL.md only'   fail 'sed "s/RESIDUE/LEFTOVER/g" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
-case_ 'phase renamed everywhere'         ok   'for f in $SKILL/SKILL.md docs/index.html; do
-                                                 sed "s/RESIDUE/LEFTOVER/g" "$f" > _ && mv _ "$f"
-                                               done'
-case_ 'phase chain drifts in README.md'  fail 'printf "GATE → GROUND → ASK → RESIDUE → LOCK\n" >> README.md'
-case_ 'an unrelated arrow chain'         ok   'printf "TDD runs RED → GREEN → REFACTOR.\n" >> README.md'
-case_ 'phase chain drifts in the page'   fail 'sed "s/GROUND → RESIDUE/GROUND → EXTRA → RESIDUE/" docs/index.html > _ && mv _ docs/index.html'
-case_ 'the phase chain is deleted'       fail 'grep -v "GATE → GROUND" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
+# --- the page's copy, the evaluated text and the frontmatter ------------------
+stale_ 'SKILL.md edited, not evaluated'  fail 'printf "One more rule.\n" >> $SKILL/SKILL.md'
+stale_ 'description edited, not evaluated' fail 'sed "s/^description: \"/description: \"X/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
+stale_ 'pin deleted'                     fail 'rm eval/rollout/adopted.sha256'
+stale_ 'edited, then make adopt'         ok   'printf "Use <x> & y.\n" >> $SKILL/SKILL.md && make adopt && grep -q "Use &lt;x&gt; &amp; y." docs/index.html'
+stale_ 'page copy drifts'                fail 'sed "s/ask only what nothing readable answers/ask freely/" docs/index.html > _ && mv _ docs/index.html'
+stale_ 'page loses its copy'             fail 'sed "s/<pre id=.skill.>/<pre>/" docs/index.html > _ && mv _ docs/index.html'
+stale_ 'no page at all'                  ok   'rm docs/index.html'
 case_ 'frontmatter name quoted'          ok   'sed "s/^name: clarify$/name: \"clarify\"/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
 case_ 'frontmatter name drifts'          fail 'sed "s/^name: clarify/name: clarify-v2/" $SKILL/SKILL.md > _ && mv _ $SKILL/SKILL.md'
-
-# --- a table that is not the counted one must not inflate either count ---------
-case_ 'an unrelated table in SKILL.md'   ok   'printf "\n| A | B |\n|---|---|\n| x | y |\n| x | y |\n" >> $SKILL/SKILL.md'
 
 # --- make link ----------------------------------------------------------------
 link_case_() {

@@ -34,8 +34,9 @@ The link points into this checkout, so a `git pull` or an edit here changes ever
 
 | Path | |
 |------|---|
-| `skills/clarify/SKILL.md` | the skill; it names the files in `reference/` |
+| `skills/clarify/SKILL.md` | the skill, in one file |
 | `docs/index.html` | the published page (GitHub Pages, `main` / `docs`); `make pages` previews it |
-| `tools/skill_check.py` | `make check` |
+| `tools/skill_check.py` | `make check`; `make adopt` pins an evaluated `SKILL.md` and refreshes the page copy |
 | `tools/check.sh` | `make test`: fixtures for `make check` and `make link`; `make test CASE='<text>'` runs the matching ones |
-| `eval/README.md` | synthetic cases and hand-made judgments, not agent runs |
+| `eval/rollout/README.md` | real agent runs: method, results, limits, how to repeat them |
+| `eval/README.md` | earlier synthetic cases and hand-made judgments, not agent runs |
