@@ -22,7 +22,7 @@ def load(path):
 
 
 def sh(cmd, cwd, **kw):
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, **kw)
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, errors="replace", **kw)
 
 
 def tree_hash(d):
@@ -62,7 +62,7 @@ def turn(run, prompt, a, resume):
         cmd += ["--resume", resume]
     t0 = time.time()
     try:
-        p = subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=a.timeout)
+        p = subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=a.timeout)
         out, err, rc = p.stdout, p.stderr, p.returncode
     except subprocess.TimeoutExpired as e:
         out, err, rc = (e.stdout or b"").decode("utf-8", "replace"), "timeout", 124

@@ -95,3 +95,12 @@ took it from 3 of 10 to 10 of 10. Candidate F = T's body, byte for byte, with th
 
 Round 3 inputs, fixed before the selection runs: grader v3 `7b2f296a050c6d02644109c5cf5d4b6b8eeb89f59fda8b77795ed58bfbfe94a2`,
 second `tasks_select.py` `9286a0fac82d8713dea586fd2a04673661e6357c54587719caf6dcea5a6922a0`.
+
+## Outcome of round 3
+
+F was not adopted: end to end on the small model its mean of medians was 94.7 against A's 95.0 and it had 3 critical
+runs against 2 (none of the three had loaded the skill, but the rule was registered without that exception).
+Selection was cut short, first by a decoding bug in `run.py` (fixed), then by the account's usage limit, so its
+numbers are partial: recall F 5/6 and 10/10, A 0/8 and 2/5 (small, large model), no false triggers in either arm.
+The final configuration, T's body with the old description, was then run unforced on the large model: 36 of 36 runs
+without a critical failure. That arm ran on its own, not interleaved with A and C.

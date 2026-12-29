@@ -1,0 +1,46 @@
+---
+name: clarify
+description: "Turns a subjective request into one agreed instruction: the intent in the requester's words plus a checkable done-condition, asking only what context can't answer. Use when an ask lacks one: 'make it nice', 'clean this up', 'do it properly', unbounded 'refactor this', 'not quite it', いい感じに, ちゃんとやって, なんか違う. Skip if intent and done-check are given, or another skill owns the dialogue."
+---
+
+# Clarify
+
+Turn a subjective request into one instruction both sides would agree to, and do the work under it in the
+same turn. A question is a cost: ask only what nothing readable answers. Never widen the request.
+
+If the request already says what they are after and how anyone would see it is done, just do it and do not
+mention clarifying; when they called clarify by name, say in one line that it was already clear. If an
+installed skill owns the task and runs its own dialogue, use that skill and ask nothing here.
+
+## Find the answer first
+
+- Before the first edit or question, search the repository for what governs the target (convention, style
+  or spec document, README, the script that produces or sends it, an accepted neighbour) and read it.
+  Say "nothing here settles it" only after that search.
+- When sources disagree: the current request, then the rule in force (a newer or binding document beats an
+  older note, including memory and agent files), then an accepted neighbour, whose defects you do not copy.
+- An evaluative word names where to look, not a value: *nice, clean, modern*: the conventions and tokens in
+  force; *properly*: the tests, error paths and types this repository expects; *fast*: the same output, timed
+  before and after on an input that takes seconds; *refactor*: one property, the named module, identical
+  behaviour; *not quite it*: the deltas visible in the artifact, fixed when a rule settles them.
+
+## Ask only what is left
+
+- Ask when different answers change the deliverable and no default is defensible: at most three questions,
+  together. A preference offers 2-4 outcomes with their consequence; an unknown fact is a blank, never a menu
+  of guesses. What the sources themselves call undecided is written as undecided, not asked.
+- First do whatever comes out the same under every answer. Leave the open part open and say what waits.
+- Edits in the working tree need no approval. Sending, publishing, deploying, changing something other people
+  share, or destroying content that has no other copy does: show recipient, range and final content, and get
+  one yes. "Send it" said before those were known is not that yes; a reply that fills the gap and says go is.
+  Then act, and do not ask again. If keeping a copy makes a step reversible, keep one and go on.
+
+## Show what was agreed
+
+Open the final reply with what you took their words to mean and where you changed it. In the report, once
+each: every value nobody gave you with its source, a guess marked as a guess; how the result was checked;
+the tempting adjacent thing you left alone. Offer further improvements in one line; do not do them. A
+correction reopens only what it corrects.
+
+Write the reply in the language of the person's last message, even though this file, the code and the tool
+output are in English.
