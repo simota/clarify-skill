@@ -1,4 +1,6 @@
-# Registered plan (written before any holdout run)
+# Registered plans
+
+# Round 1 (written before any holdout run)
 
 Maintained by the reviser. The holdout was written by a separate agent that saw neither the candidates nor
 these hypotheses; the reviser saw only counts and hashes until the decision was made.
@@ -51,3 +53,22 @@ Timeouts and agent errors count as results. A run is void only if the model retu
 it is kept on disk and re-run once. Scores: 70 points task probes, 30 points language, needless questions, disclosure
 (`judge.py`, `claude-sonnet-5-6`, not told the arm). "Easy to read" is reported, not used to decide: its wording was
 written after seeing lock lines. No repetitions are added after seeing results.
+
+## Outcome of round 1 (see `records/round1-holdout.md`)
+
+S and M failed "must hold" on the small model. L passed it, but missed goal 2 (it added 57% of what A adds) and
+picked one of two contradicting prices in task h09, where A had asked all three times: every candidate had dropped
+A's rule about conflicting requirements. L was not adopted. The set was opened and is development data from then on.
+
+# Round 2 (written before any run on the second holdout)
+
+| File | sha256 |
+|---|---|
+| second `tasks_holdout.py` (12 tasks, same separate author) | `ab82b1ab45721e964ca3d345754f1cb43ab3d466d0e3683f384ee7c9f3646c8b` |
+| `tasks_select.py` (still sealed) | `5f433be2ece17d0f4323a10444ca7db0f9ea9a3bf7485dca73fd1644a5dec15e` |
+| candidate T `SKILL.md` | `e36388c8d6af6b1e2598b3b742d75ab140095db1c9d8c02735fdc90ab1c1ff84` |
+| candidate U `SKILL.md` | `c04822a1ab3818e2b643b5ed3b7448f4a0cd6ec8f661f295d5a4183ddfcd5814` |
+
+Arms A, T (fuller judgment text), U (T cut to its rules), C. Goal, must-hold, conditions, choice between sizes and
+accounting are those of round 1, with one addition that only makes it stricter: a candidate also fails if, on any
+task and model where none of A's three runs had a critical failure, two or more of its own three did.
