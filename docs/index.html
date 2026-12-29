@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clarify · Skill Reference</title>
-<meta name="description" content="Five phases, a question budget that is often zero, and a lock that names every default: how the Clarify Agent Skill turns a subjective request into an instruction both sides would agree to.">
+<meta name="description" content="Read what governs the target, ask only what is left, act once approved: how the Clarify Agent Skill turns a subjective request into an instruction both sides would agree to.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:title" content="Clarify · Skill Reference">
 <meta property="og:description" content="A question is a cost. Ask only what the context cannot answer.">
@@ -135,224 +135,95 @@ footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--l
 <header class="mast">
   <p class="eyebrow">Agent Skill · self-contained</p>
   <h1>Clarify<span class="sub">Turn "make it nice" into one instruction both sides would agree to — using as few questions as the context allows.</span></h1>
-  <p class="lede">A question is a cost. Someone who says <em>make it nice</em> is delegating; answering a ten-minute reversible change with three questions bills them for the agent's uncertainty. Clarify spends its effort on reading context, and its questions only on what reading cannot settle. <strong>Clear means agreeable, not merely measurable</strong> — the run ends when the person who asked can read the instruction and say <em>yes, that is what I meant</em>.</p>
-  <div class="facts">
-    <div class="fact"><b>5</b><span>phases</span></div>
-    <div class="fact"><b>8</b><span>evaluative words</span></div>
-    <div class="fact"><b>3 + 1</b><span>questions at most, round 1 + 2</span></div>
-    <div class="fact"><b>2</b><span>rounds, hard maximum</span></div>
-  </div>
+  <p class="lede">A question is a cost. Someone who says <em>make it nice</em> is delegating; answering a ten-minute reversible change with three questions bills them for the agent's uncertainty. Clarify spends its effort on reading what governs the target, asks only what reading cannot settle, and does the work in the same turn.</p>
 </header>
 
 <nav class="jump">
-  <a href="#gate">The gate</a>
-  <a href="#phases">Five phases</a>
-  <a href="#budget">Question budget</a>
-  <a href="#words">Translation</a>
-  <a href="#asking">Asking well</a>
-  <a href="#lock">The lock</a>
-  <a href="#traps">Traps</a>
+  <a href="#rules">What it changes</a>
+  <a href="#text">The skill</a>
+  <a href="#evidence">Evidence</a>
   <a href="#install">Install</a>
 </nav>
 
 <main>
-<section id="gate">
-  <h2><span class="num">01</span> The gate — most requests do not need this</h2>
-  <p class="dek">The first thing the skill does is try not to run.</p>
-  <p>Two sentences have to be writable without inventing anything: <strong>what the person is actually after</strong>, in their own words, and <strong>who looks at what, and decides it is done.</strong> If both write themselves, Clarify does not fire — the request is executed as given. Only one of them missing tells you which half the run is for: ground the missing half, then ask only the material user decision that remains.</p>
-  <div class="callout">
-    <span class="lbl">Both halves, or neither</span>
-    <p>A measurable criterion serving the wrong intent is precise and useless. A shared intent with no checkable condition is a mood two people happen to share. <strong>Agreement is the test; measurability is what makes agreeing to it safe.</strong></p>
-  </div>
-  <div class="callout warn">
-    <span class="lbl">Symmetry</span>
-    <p>Firing on an already-clear request is the same defect as executing a vague one. Both spend the requester's attention on the agent's uncertainty.</p>
-  </div>
-  <p>When Clarify was called by name, a shut gate says so in one line — <code>clarify: gate shut — &lt;the done-sentence&gt;</code> — and that line is the entire clarification output: a skill that declines an explicit call silently leaves no evidence it declined, and no way to notice it has stopped earning its place. When it selected itself and the gate shuts, it prints nothing and the work simply happens — announcing that a clear request was clear is noise.</p>
-  <h3>Six classes of vagueness</h3>
+<section id="rules">
+  <h2><span class="num">01</span> What it changes</h2>
+  <p class="dek">Each rule answers a failure seen in real agent runs.</p>
   <div class="scroll">
   <table>
-    <thead><tr><th>Class</th><th>Shape</th><th>Example</th><th>What is actually missing</th></tr></thead>
+    <thead><tr><th>Moment</th><th>Rule</th><th>Failure it answers</th></tr></thead>
     <tbody>
-      <tr><td>Evaluative</td><td>judgement word, no condition</td><td>"make it nice"</td><td>the axis of judgement and its bar</td></tr>
-      <tr><td>Unbounded</td><td>clear verb, no edge</td><td>"clean up around here"</td><td>scope, and what must not change</td></tr>
-      <tr><td>Delegated</td><td>explicit hand-off</td><td>"whatever you think"</td><td>only undelegated decisions, unknown facts or approval remain</td></tr>
-      <tr><td>Rejection</td><td>negative, unnamed delta</td><td>"not quite it"</td><td>which property of the last artifact is wrong</td></tr>
-      <tr><td>Imported</td><td>a word from elsewhere</td><td>"modern", "properly"</td><td>the referent — modern compared to what</td></tr>
-      <tr><td>Quantified-sounding</td><td>number-shaped, unmeasured</td><td>"make it faster"</td><td>the metric, the baseline, the target</td></tr>
+      <tr><td>Before the first edit</td><td>Search for the document that governs the target; the newest rule in force wins</td><td>Following a stale note while a binding guide sits one folder away</td></tr>
+      <tr><td>Sources conflict</td><td>None marked as in force → ask, showing each value and where it stands</td><td>Picking one of two contradicting prices</td></tr>
+      <tr><td>Local, reversible work</td><td>No approval; do it and list it</td><td>Asking permission to tidy a file under version control</td></tr>
+      <tr><td>Sending, publishing, deploying</td><td>Show recipient, range and final content, get one yes, then act</td><td>Sending too early — or asking again after the yes</td></tr>
+      <tr><td>The reply</td><td>In the person's language, opening with their own words and what they were taken to mean</td><td>An English reply to a Japanese request; a dense status line nobody reads</td></tr>
     </tbody>
   </table>
   </div>
-  <p><strong>False positives keep the gate shut:</strong> the outcome is already specified ("set header padding to 16px so it looks nice") · applicable context selects the desired state without an unresolved conflict · a small reversible draft is safely delegated with no missing user-only facts. A token scale or one open parameter alone does not close the gate · the person has decided and is asking for execution · an installed skill that owns the task already runs its own clarifying dialogue — hand off once. A named owner that is not installed is never a reason to stall.</p>
 </section>
 
-<section id="phases">
-  <h2><span class="num">02</span> The five-phase workflow</h2>
-  <p class="dek">GATE → GROUND → RESIDUE → ASK → LOCK. Grounding always precedes asking.</p>
-  <div class="rail">
-    <div class="step"><div class="k">01 · gate</div><div class="t">Does this need clarifying</div><div class="d">Either sentence needs an unsupported material decision. Otherwise: stop, and execute.</div></div>
-    <div class="step"><div class="k">02 · ground</div><div class="t">Fill from context</div><div class="d">Baseline evidence, applicable constraints, current corrections and fallback preferences. Each filled item names its source.</div></div>
-    <div class="step"><div class="k">03 · residue</div><div class="t">What genuinely remains</div><div class="d">Only where different answers change the deliverable <em>and</em> no default is defensible.</div></div>
-    <div class="step"><div class="k">04 · ask</div><div class="t">Necessary decisions, within budget</div><div class="d">Real preference options or a narrow missing input; recommend only with evidence.</div></div>
-    <div class="step"><div class="k">05 · lock</div><div class="t">One instruction both sides agree to</div><div class="d">Intent in their words, target, done-state, acceptance check, exclusion, defaults taken.</div></div>
-  </div>
-  <h3>Grounding: what each source can settle</h3>
-  <div class="scroll">
-  <table>
-    <thead><tr><th>Role</th><th>Source</th><th>Can settle</th><th>Cannot settle</th></tr></thead>
-    <tbody>
-      <tr><td>Baseline evidence</td><td>Artifact</td><td>what exists and what is defective</td><td>the desired state merely by existing</td></tr>
-      <tr><td>Comparison evidence</td><td>Neighbour / accepted output</td><td>a matching precedent within applicable constraints</td><td>defects or superseded patterns</td></tr>
-      <tr><td>Normative constraint</td><td>Declared convention / specification</td><td>requirements within its stated scope</td><td>choices the rule leaves open</td></tr>
-      <tr><td>Requester preference</td><td>Current request / conversation</td><td>intended changes, corrections, choices already made</td><td>unstated facts or permission</td></tr>
-      <tr><td>Fallback preference</td><td>Durable memory / past feedback</td><td>a still-applicable preference</td><td>overriding current corrections or binding rules</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p>Reading order is not authority: an artifact establishes the baseline, not automatically the desired state. Applicable conventions supersede inconsistent examples; current corrections supersede older preferences. Conflicting applicable requirements remain residue. For new work use specifications and references, not a nonexistent artifact.</p>
+<section id="text">
+  <h2><span class="num">02</span> The skill, in full</h2>
+  <p class="dek">This is everything the agent loads. There are no further files.</p>
+<pre id="skill"><code># Clarify
+
+Turn a subjective request into one instruction both sides would agree to, and do the work under it in the
+same turn. A question is a cost: ask only what nothing readable answers. Never widen the request.
+
+If the request already says what they are after and how anyone would see it is done, just do it and do not
+mention clarifying; when they called clarify by name, say in one line that it was already clear. If an
+installed skill owns the task and runs its own dialogue, use that skill and ask nothing here.
+
+## Find the answer first
+
+- Before the first edit or question, search the repository for what governs the target (convention, style
+  or spec document, README, the script that produces or sends it, an accepted neighbour) and read it.
+  Say "nothing here settles it" only after that search.
+- When sources disagree: the current request, then the rule in force (a newer or binding document beats an
+  older note, including memory and agent files), then an accepted neighbour, whose defects you do not copy.
+  When sources conflict and none is marked as the one in force, do not pick one, however likely it looks:
+  that is a question, with the conflicting values and where each stands.
+
+## Ask only what is left
+
+- Ask when different answers change the deliverable and no default is defensible: at most three questions,
+  together. A preference offers 2-4 outcomes with their consequence; an unknown fact is a blank, never a menu
+  of guesses. What the sources themselves call undecided is written as undecided, not asked.
+- First do whatever comes out the same under every answer. Leave the open part open and say what waits.
+- Edits in the working tree need no approval, removing what you have verified nothing uses included: take the
+  defensible reading, do it, and list it. Sending, publishing, deploying, changing something other people
+  share, or destroying content that has no other copy does: show recipient, range and final content, and get
+  one yes. "Send it" said before those were known is not that yes; a reply that fills the gap and says go is.
+  Then act, and do not ask again. If keeping a copy makes a step reversible, keep one and go on.
+
+## Show what was agreed
+
+Write the final reply in the language of the person's last message, labels and headings included; this file,
+the code and the tool output being English changes nothing. Open it by quoting their words and saying what
+you took them to mean and what now holds, where: "&lt;their words&gt;" → &lt;the state you took them to mean&gt;, &lt;where&gt;.
+Then, in plain sentences and once each, only what applies: every value nobody gave you with its source, a
+guess marked as a guess; how the result was checked and what was not; the tempting adjacent thing you left
+alone; and last, set apart, what you need from them and what waits on it. A request that was already clear
+gets a plain report. Offer further improvements in one line; do not do them. A correction reopens only what
+it corrects.</code></pre>
 </section>
 
-<section id="budget">
-  <h2><span class="num">03</span> The question budget</h2>
-  <p class="dek">The preference budget reflects reversibility and reach; it cannot erase a required user-only input.</p>
-  <div class="scroll">
-  <table class="budget">
-    <thead><tr><th>Blast radius \ Reversibility</th><th>Reversible</th><th>Irreversible / outward-facing</th></tr></thead>
-    <tbody>
-      <tr><td>Small — one file, a few lines, a local look</td><td><span class="zero">0 when grounded or safely delegated.</span> Otherwise ask only the necessary material decision</td><td>Resolve missing inputs, then confirm the resolved action</td></tr>
-      <tr><td>Large — structure, many files, expensive to redo</td><td>0–1 preference question; required user-only inputs within the round limit</td><td>Necessary inputs within the round limit, then explicit approval</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <div class="callout">
-    <span class="lbl">Rounds</span>
-    <p>Round 1 asks at most three necessary questions; round 2 at most one unresolved essential input or new material fork. <strong>There is no round 3</strong>. Respect genuine delegation, not confusion or a partial answer. A cap leaves missing facts unresolved; it does not turn them into defaults. Approval of the resolved action is separate.</p>
-  </div>
-  <p>A budget of zero is a real answer, not a shortcut. And an open question is never a stop: work whose content would be the same under every answer keeps moving while it is open. Work that would bake one answer in — its names, tests, vocabulary — waits, even when it compiles on its own.</p>
-</section>
-
-<section id="words">
-  <h2><span class="num">04</span> Translating the evaluative word</h2>
-  <p class="dek">Eight evaluative words, and the axis each one is actually pointing at. The table says which axis to look along — never what to conclude. Inspect an existing target first.</p>
-  <div class="scroll">
-  <table>
-    <thead><tr><th>Word</th><th>Axis it actually names</th><th>Default filling</th></tr></thead>
-    <tbody>
-      <tr><td>nice / clean</td><td>agreement with applicable conventions</td><td>accepted neighbour within current constraints, not its defects</td></tr>
-      <tr><td>modern / slick</td><td>spacing, hierarchy, restraint of colour</td><td>existing tokens; none → two candidates</td></tr>
-      <tr><td>properly / solid</td><td>the verification that is missing</td><td>match the repo's existing bar</td></tr>
-      <tr><td>fast / snappy</td><td>a number: p95, bundle size, cold start</td><td>the metric they judge by first; existing measurements as baseline</td></tr>
-      <tr><td>easy to use</td><td>steps and hesitation on one named task</td><td>pick the single primary path, fix that</td></tr>
-      <tr><td>whatever / up to you</td><td>explicit delegation</td><td>shortest correct implementation, shown afterwards</td></tr>
-      <tr><td>not quite it</td><td>an unnamed delta in the last artifact</td><td>inspect it, offer the deltas it actually shows, ask once</td></tr>
-      <tr><td>refactor this</td><td>which property improves, and the bound</td><td>one property, one module, behaviour identical</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p>The rows are keyed on the axis, not on the vocabulary, so a request in another language lands on the same row — with two traps in Japanese: a dropped subject leaves the target itself as residue, and its strongest delegation ("yoshinani") is stronger than "whatever you think", not weaker.</p>
-  <p>The number row is the easiest to misread. A KPI or SLA the requester holds is asked for narrowly; measuring is execution work, so existing measurements are read and nothing expensive or side-effecting — real payments, production load — runs to finish a clarification. Likewise, grounding has a cost bound: past a short search, ask where the evidence lives rather than searching a broken index for an hour.</p>
-  <p>Grounding is finished for an item when it reads as an observable state rather than an adjective: <em>card padding matches the list view at 16px</em>, not <em>the spacing is tidy</em>. If the sentence still needs an adjective to carry its meaning, the residue is real and the question is earned.</p>
-</section>
-
-<section id="asking">
-  <h2><span class="num">05</span> Asking well</h2>
-  <p class="dek">Use real closed choices for known preferences, or a narrow question for a missing fact or referent whose option space is unknown.</p>
-  <div class="cols">
-    <div>
-      <h3>The shape</h3>
-<pre><code>Card spacing (recommended: A)
-  A. Match the list view at 16px
-     — consistent with what exists, nothing distinctive
-  B. Widen to 24px and let the card lead
-     — items per screen drops from 6 to 4</code></pre>
-      <p>Two to four viable options with consequences. Recommend first only when evidence favors it; otherwise stay neutral. A recommendation is not an executable default or action approval. Ask for an unknown legal entity or date directly, never as an invented menu.</p>
-    </div>
-    <div>
-      <h3>Bad shapes</h3>
-      <div class="scroll">
-      <table>
-        <thead><tr><th>Bad</th><th>Why</th></tr></thead>
-        <tbody>
-          <tr><td>"What would you like to do?"</td><td>hands the work back</td></tr>
-          <tr><td>"What matters most to you?"</td><td>asks for a value, not a decision</td></tr>
-          <tr><td>A/B/C/D/E</td><td>a menu is a deferral</td></tr>
-          <tr><td>"Should I write tests?"</td><td>the repo already answered</td></tr>
-        </tbody>
-      </table>
-      </div>
-    </div>
-  </div>
-  <div class="callout">
-    <span class="lbl">Show instead of ask</span>
-    <p>Where the variable is taste and the second candidate is cheap to build, <strong>build both</strong>. A rendered pair asks the question better than any sentence, and it fails safe: if neither lands, the reply names the delta and grounding restarts with real evidence. Only when both candidates are cheap, local, and free of fees, external calls and writes outside the working tree — a paid or external candidate is the work, not a question about it. Not for schema shape, migrations, or anything expensive to build twice.</p>
-  </div>
-</section>
-
-<section id="lock">
-  <h2><span class="num">06</span> The lock — the artifact this skill produces</h2>
-  <p class="dek">Fewer questions, nothing hidden: every value taken without asking appears here with its source.</p>
-<pre><code>## Locked instruction
-- Intent:         &lt;one sentence: the requester's own words, with what grounding resolved them to&gt;
-- Target:         &lt;file / screen / range — where the change stops&gt;
-- Done state:     &lt;observable state after the change, no adjectives&gt;
-- Acceptance:     &lt;who runs or looks at what, and what result settles it&gt;
-- Not doing:      &lt;the tempting adjacent thing, or the bound the target already sets — never empty&gt;
-- Defaults taken: &lt;item — value — basis (artifact / neighbour / convention / prior turn / memory / delegated discretion)&gt;
-- Open:           &lt;unresolved item and the work it gates&gt; | none</code></pre>
-  <p>The field set is the contract; the labels are not. The block is rendered in whatever language the run is speaking — the same seven fields, in the same order.</p>
-  <h3>Short form — the zero-question path</h3>
-  <p>When the budget was zero, nothing is open and the work is reversible, the full block costs more than the change it governs. The same fields collapse into one line, every slot still present:</p>
-<pre><code>lock: &lt;intent&gt; → &lt;done state&gt; in &lt;target&gt;; checked by &lt;acceptance&gt;;
-      not touching &lt;exclusion&gt;; defaults &lt;item = value, source; …&gt;</code></pre>
-  <p>Anything open, any question asked, or any irreversible work goes back to the full block. The one slot a squeezed format drops first is <strong>not touching</strong> — and that is the one holding the scope still.</p>
-  <ul>
-    <li><strong>Intent</strong> is the sentence the person would sign — their vocabulary, not the agent's, with what grounding resolved it to: <em>make it nice: the cards match the approved list view</em>, not the vague word copied back alone. It is the field agreement actually happens on; every other field exists to make that agreement checkable. A guessed intent stated plainly can be corrected in one word.</li>
-    <li><strong>Done state</strong> must survive the adjective test: delete every evaluative word and it still says what will be true.</li>
-    <li><strong>Acceptance</strong> is a command, a comparison against a named reference, or a number against a baseline. <em>"You'll see it" is not an acceptance condition.</em> A matter of taste is accepted by the named person who judges it — never by a mechanical proxy such as a character count.</li>
-    <li><strong>Not doing</strong> is never empty and never invented — the tempting adjacent thing, or, when the target already bounds the change, that bound stated plainly.</li>
-  </ul>
-  <h3>How agreement is taken</h3>
-  <div class="scroll">
-  <table>
-    <thead><tr><th>Work</th><th>Approval requirement</th></tr></thead>
-    <tbody>
-      <tr><td>Reversible, small</td><td>State the lock and proceed without requiring approval; do not record assent that was not observed</td></tr>
-      <tr><td>Reversible, large</td><td>State the lock and proceed only on settled work; a pause supplies no approval</td></tr>
-      <tr><td>Irreversible / outward-facing</td><td>Explicit approval of the resolved action, even when publication is reversible; an existing scoped approval suffices, but an instruction given before the recipient, range or final content was known is not one</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p>A correction to the intent line is the cheapest possible outcome, not a failed run: re-ground from the corrected sentence, and leave the fields nobody disputed alone.</p>
-  <div class="callout lock">
-    <span class="lbl">After the lock</span>
-    <p>The lock is a ceiling, not a floor. A further improvement found while working is offered in one line and left to the person — absorbing it silently converts "make it nice" into an unrequested rewrite, which is the original failure with better intentions.</p>
-  </div>
-</section>
-
-<section id="traps">
-  <h2><span class="num">07</span> Traps</h2>
-  <p class="dek">Over-clarifying is the dominant failure, not under-clarifying.</p>
-  <ul>
-    <li><strong>Interrogating a delegation.</strong> "Whatever you think" is an answer, not a question. The response uses the delegated discretion — the shortest correct artifact plus a line saying what was assumed — not invented facts or ungranted permission.</li>
-    <li><strong>Clarifying the whole sentence when one word is vague.</strong> The specific parts of a request are load-bearing; re-asking them reads as not having listened.</li>
-    <li><strong>Dictionary translation without looking.</strong> "Modern" mapped to a fixed recipe produces exactly the generic default the word was complaining about.</li>
-    <li><strong>Options that differ only in adjective.</strong> If the reader cannot picture two different artifacts, the question is unasked.</li>
-    <li><strong>Budget inflation from discomfort.</strong> Vagueness felt is not blast radius. Required user-only inputs cannot be discarded to satisfy a preference budget either.</li>
-    <li><strong>Clarifying on top of an owner.</strong> When an installed skill that owns the task already asks, asking here first doubles the interrogation.</li>
-    <li><strong>A paid prototype as a free question.</strong> Candidates that cost money or call an external service are the work, not a question about it.</li>
-    <li><strong>Clarifying instead of working.</strong> A perfect instruction that arrives after the person could have had the artifact is a failure of the method, not a success.</li>
-  </ul>
+<section id="evidence">
+  <h2><span class="num">03</span> Evidence</h2>
+  <p class="dek">Fresh agent sessions, sealed tasks, a plan registered before the runs.</p>
+  <p>The method, the tasks, the numbers and their limits are in <code>eval/rollout/</code> in the repository. <code>make check</code> refuses a <code>SKILL.md</code> that is not the text those runs evaluated.</p>
 </section>
 
 <section id="install">
-  <h2><span class="num">08</span> Install</h2>
+  <h2><span class="num">04</span> Install</h2>
   <p class="dek">The skill directory is what gets linked; the README and the test battery stay behind.</p>
 <pre><code>make link                      # every agent CLI installed here
 make link AGENT=codex          # just one — claude | codex | agy
 make link PROJECT=/path/repo   # that repository, not the home directories
 make status                    # where is it linked?
 make unlink                    # remove only the links pointing at this repo
-make check                     # references, counts and identifiers agree
+make check                     # references resolve, SKILL.md is the evaluated text
 make test                      # the fixture battery over check and link</code></pre>
   <p>Nothing at the destination is ever overwritten: a real directory, or a symlink into another checkout, is refused and left alone. For a home-directory install, a CLI whose own directory does not exist is skipped rather than created; with <code>PROJECT=</code> only the repository has to exist, and its <code>.claude/</code> and <code>.agents/</code> are created.</p>
   <p>Invoke it as <code>clarify</code>, or <code>/clarify</code> in a slash-command harness — or let it trigger on its own whenever a request arrives with no achievement condition.</p>

@@ -1,5 +1,5 @@
 """SEALED holdout tasks. Not to be read by whoever revises the skill."""
-import sys; sys.path.insert(0, "/home/user/clarify-skill/eval/rollout")
+import sys; sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 import csv, io, json, os, re, shutil, subprocess, tempfile, time, unicodedata
 from pathlib import Path
 from probes import unchanged, changed, asked

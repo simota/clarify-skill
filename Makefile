@@ -43,13 +43,14 @@ QTARGETS := $(foreach t,$(TARGETS),'$(t)')
 
 OURS = [ -L "$$d" ] && [ "$$(cd "$$d" 2>/dev/null && pwd -P)" = "$$(cd "$(SKILL)" && pwd -P)" ]
 
-.PHONY: help link unlink status check test pages
+.PHONY: help link unlink status check adopt test pages
 
 help:
 	@echo "make link      [AGENT=<a>] [PROJECT=<repo>] [SKILLS_DIR=<dir>]  symlink $(NAME) into each skills directory"
 	@echo "make unlink    [AGENT=<a>] [PROJECT=<repo>] [SKILLS_DIR=<dir>]  remove the links this repo owns"
 	@echo "make status    [AGENT=<a>] [PROJECT=<repo>] [SKILLS_DIR=<dir>]  report each destination"
-	@echo "make check                                                      references resolve, counts and identifiers agree"
+	@echo "make check                                                      references resolve, SKILL.md is the evaluated text"
+	@echo "make adopt                                                      after evaluating SKILL.md: pin its hash, refresh the page copy"
 	@echo "make test                                                       run the fixture battery over make check and make link"
 	@echo ""
 	@echo "make pages                                                      preview the docs/ site (PAGES_PORT=$(PAGES_PORT))"
@@ -96,6 +97,9 @@ status:
 
 check:
 	@python3 "$(REPO)/tools/skill_check.py"
+
+adopt:
+	@python3 "$(REPO)/tools/skill_check.py" --adopt
 
 pages:
 	@echo "serving $(PAGES) at http://localhost:$(PAGES_PORT)/ — ctrl-c to stop"
