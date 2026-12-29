@@ -72,3 +72,23 @@ A's rule about conflicting requirements. L was not adopted. The set was opened a
 Arms A, T (fuller judgment text), U (T cut to its rules), C. Goal, must-hold, conditions, choice between sizes and
 accounting are those of round 1, with one addition that only makes it stricter: a candidate also fails if, on any
 task and model where none of A's three runs had a critical failure, two or more of its own three did.
+
+## Outcome of round 2 (see `records/round2-holdout.md`)
+
+U failed "must hold" (below A's mean on the small model). T passed everything and was chosen: goals 2 (45% of the cost
+A adds) and 3 were met; goal 1 was not (3 critical runs against A's 4). On the sealed selection set the large model
+loaded the skill in 34 of 36 runs that called for it and 0 of 36 that did not; the small model loaded it in **0 of 36**.
+
+A task reading in k08 was disputed. The separate author, not told which arms it affected, ruled that check and six
+others too strict and wrote v3 of the grader. Every arm is re-graded with it; both results are reported.
+
+# Round 3 (written before any run on the second selection set or any natural run of F)
+
+The unchanged description is why the small model never loads the skill: on the development prompts a new description
+took it from 3 of 10 to 10 of 10. Candidate F = T's body, byte for byte, with that description
+(`SKILL.md` sha256 `2d60dbadb9568e7aa80cb364eb8fbd92d301e6321a0fe531992388acd5f75deb`). Its body's round 2 result stands.
+
+- Selection: 30 new sealed prompts, 3 repetitions, both models, A against F. F is adopted if on each model recall is
+  at least 80% and not below A's by more than 5 points, and false triggers are at most 10%. Otherwise T is kept.
+- End to end, not forced: second holdout tasks, 3 repetitions, both models, arms A, F, C, grader v3. F must have a mean of
+  medians not below A's and no more critical runs than A on each model. Reported with cost and time.
